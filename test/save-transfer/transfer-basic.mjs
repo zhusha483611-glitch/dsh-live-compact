@@ -10,9 +10,9 @@ const saveShadowBodyAsync = Engine.prototype.saveShadowBodyAsync;
 assert.equal(typeof saveShadowBodyAsync, "function");
 
 const host = () => ({
-  ctx: { logger: { info() {}, warn() {} } },
-  warnShadowFull() {},
-  warnShadowOversize() {},
+  ctx: { logger: { info() { /* intentionally ignored */ }, warn() { /* intentionally ignored */ } } },
+  warnShadowFull() { /* intentionally ignored */ },
+  warnShadowOversize() { /* intentionally ignored */ },
 });
 const body = "transfer-basic-marker 零拷贝一致性\n".repeat(30000);
 const previous = new Map([

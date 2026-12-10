@@ -374,7 +374,7 @@ test("real notice cuts fail closed on backup I/O, raw damage, or non-shrinking f
     await t.test(failure, async (t) => {
       const x = setup(t);
       await setImmediate();
-      let restore = () => {};
+      let restore = () => { /* ignored */ };
       if (failure === "backup") {
         const open = fs.openSync;
         const mock = t.mock.method(fs, "openSync", (path, ...args) => {

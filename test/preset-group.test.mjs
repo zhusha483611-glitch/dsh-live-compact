@@ -24,7 +24,7 @@ for (const include of [false, true]) {
       rmSync(directory, { recursive: true, force: true });
     });
     const warnings = [];
-    ctx.logger = { info() {}, debug() {}, warn: (line) => warnings.push(line), error: (error) => warnings.push(String(error)) };
+    ctx.logger = { info() { /* intentionally ignored */ }, debug() { /* intentionally ignored */ }, warn: (line) => warnings.push(line), error: (error) => warnings.push(String(error)) };
     await ctx.plugin(Loader).await();
     ctx.loader.builtins.group = { apply: Group, inject: ["loader"] };
     await ctx.plugin(SessionProjections).await();

@@ -78,7 +78,7 @@ async function importCatalogFromPackage(root) {
     try {
       const normalized = normalizeCatalogModule(await import(pathToFileURL(candidate).href));
       if (normalized.length) return normalized;
-    } catch {}
+    } catch { /* intentionally ignored */ }
   }
   return [];
 }
@@ -94,7 +94,7 @@ function normalizeCatalogModule(loaded) {
         id: model?.id || "",
         baseURL: model?.baseUrl || model?.baseURL || "",
       })).filter((model) => model.id && model.baseURL);
-    } catch {}
+    } catch { /* intentionally ignored */ }
     return {
       id: entry?.id || "",
       baseURL: entry?.baseUrl || entry?.baseURL || "",
@@ -106,15 +106,15 @@ function normalizeCatalogModule(loaded) {
 async function loadPiAiCatalog() {
   try {
     return normalizeCatalogModule(await import(PI_AI_CATALOG));
-  } catch {}
+  } catch { /* intentionally ignored */ }
   try {
     const resolved = typeof import.meta.resolve === "function" ? import.meta.resolve(PI_AI_CATALOG) : null;
     if (resolved) return normalizeCatalogModule(await import(resolved));
-  } catch {}
+  } catch { /* intentionally ignored */ }
   const anchors = [import.meta.url];
   try {
     if (process.argv[1]) anchors.push(pathToFileURL(process.argv[1]).href);
-  } catch {}
+  } catch { /* intentionally ignored */ }
   for (const anchor of anchors) {
     for (const root of catalogPackageRoots(anchor)) {
       const normalized = await importCatalogFromPackage(root);
@@ -124,7 +124,7 @@ async function loadPiAiCatalog() {
       const loaded = createRequire(anchor)(PI_AI_CATALOG);
       const normalized = normalizeCatalogModule(loaded);
       if (normalized.length) return normalized;
-    } catch {}
+    } catch { /* intentionally ignored */ }
   }
   return [];
 }
@@ -180,7 +180,7 @@ function shadowWorkerFor(root) {
       if (entry.pending.size) return;
       entry.retired = true;
       removeEntry();
-      worker.terminate().catch(() => {});
+      worker.terminate().catch(() => { /* ignored */ });
     }, SHADOW_WORKER_IDLE_MS);
     entry.idleTimer.unref?.();
     worker.unref?.();
@@ -204,7 +204,7 @@ function shadowWorkerFor(root) {
     removeEntry();
     worker.terminate()
       .then(() => recoverTimedOutShadowWorker(entry.root, entry.ownerToken))
-      .catch(() => {});
+      .catch(() => { /* ignored */ });
   };
   worker.on("message", (message) => {
     const task = entry.pending.get(message?.id);
@@ -281,7 +281,7 @@ function runShadowWorker(payload) {
           entry.removeEntry?.();
           entry.worker.terminate()
             .then(() => recoverTimedOutShadowWorker(entry.root, entry.ownerToken))
-            .catch(() => {});
+            .catch(() => { /* ignored */ });
         }, SHADOW_WORKER_RECOVERY_MS);
         entry.recoveryTimer.unref?.();
       }
@@ -318,7 +318,7 @@ function failShadowWorker(entry, error) {
   }
   entry.worker.terminate()
     .then(() => recoverTimedOutShadowWorker(entry.root, entry.ownerToken))
-    .catch(() => {});
+    .catch(() => { /* ignored */ });
 }
 
 function recoveryRetryable(record, dir, toolCallId) {
@@ -1613,10 +1613,7 @@ export default class SpineCompactionEngine extends BasicCompactionEngine {
     const ev = events || agent.session.snapshotEvents();
     const deferCapture = options.deferCapture === true;
     let catchup = { finished: true, progressed: false, retryRequested: false };
-    if (options.skipCapture) {
-      // A completed idle catch-up or a failed-cut retry already established
-      // the capture surface. Re-run maintenance without rescanning events.
-    } else if (deferCapture) {
+    if (options.skipCapture) { /* intentionally ignored */ } else if (deferCapture) {
       state.pendingMaintenance = true;
       try {
         catchup = this.scheduleCaptureCatchup(agent, ev, settings, { maintenanceRequested: true });
@@ -1990,7 +1987,7 @@ export default class SpineCompactionEngine extends BasicCompactionEngine {
         const message = error instanceof Error ? error.message : String(error);
         try {
           session.append("compaction/end", replaced ? lifecycle : { ...lifecycle, error: message });
-        } catch {}
+        } catch { /* intentionally ignored */ }
       }
       if (!replaced) throw error;
       this.ctx.logger?.warn?.(`spine compaction persistence unknown after replacement: ${message}`);
@@ -2004,7 +2001,7 @@ export default class SpineCompactionEngine extends BasicCompactionEngine {
       const messages = agent.session.deriveMessages();
       state.lastPrefix = (messages || []).map(messageText).join("\n");
       state.lastPrefixTokens = this.ctx.tokenMeter.measure(agent.session).totalTokens;
-    } catch {}
+    } catch { /* intentionally ignored */ }
   }
 
   async compactIfNeeded(agent, trigger, signal) {
@@ -2068,7 +2065,7 @@ export default class SpineCompactionEngine extends BasicCompactionEngine {
       try {
         const hit = node.get(name);
         if (hit) return hit;
-      } catch {}
+      } catch { /* intentionally ignored */ }
     }
     return undefined;
   }
@@ -2124,7 +2121,7 @@ export default class SpineCompactionEngine extends BasicCompactionEngine {
       const profile = this.hostService("profileContext");
       if (profile?.patchPath) candidates.push(profile.patchPath);
       if (profile?.dir) candidates.push(join(profile.dir, "cordis.patch.yml"));
-    } catch {}
+    } catch { /* intentionally ignored */ }
     const home = process.env.DSH_HOME;
     const flag = process.argv.indexOf("--profile");
     const name = flag >= 0 ? process.argv[flag + 1] : process.env.DSH_PROFILE;
@@ -2132,7 +2129,7 @@ export default class SpineCompactionEngine extends BasicCompactionEngine {
     for (const path of candidates) {
       try {
         if (path && existsSync(path)) return readFileSync(path, "utf8");
-      } catch {}
+      } catch { /* intentionally ignored */ }
     }
     return "";
   }
@@ -2223,7 +2220,7 @@ export default class SpineCompactionEngine extends BasicCompactionEngine {
   noteEvent(session, event) {
     const found = indexToolCalls([event]);
     if (!found.size) return;
-    const key = session?.id || DEFAULT_KEY;
+    const _key = session?.id || DEFAULT_KEY;
     let index = this.callIndex.get(key);
     if (!index) {
       index = new Map();
@@ -2235,7 +2232,7 @@ export default class SpineCompactionEngine extends BasicCompactionEngine {
   }
 
   noteCaptureResult(session, event, record) {
-    const key = session?.id || DEFAULT_KEY;
+    const _key = session?.id || DEFAULT_KEY;
     this.retryableCaptureSeqs ||= new Map();
     this.retryableCaptureSeeded ||= new Set();
     let seqs = this.retryableCaptureSeqs.get(key);
@@ -2250,7 +2247,7 @@ export default class SpineCompactionEngine extends BasicCompactionEngine {
   }
 
   captureCursorStart(session, events, settings) {
-    const key = session?.id || DEFAULT_KEY;
+    const _key = session?.id || DEFAULT_KEY;
     let cursor = this.captureCursor.has(key) ? this.captureCursor.get(key) : this.readCaptureCursor(key);
     if (cursor == null) cursor = restartCaptureCursor(events, settings.keepRounds);
     if (!Number.isSafeInteger(cursor) || cursor < 0 || events.length < cursor) cursor = restartCaptureCursor(events, settings.keepRounds);
@@ -2284,7 +2281,7 @@ export default class SpineCompactionEngine extends BasicCompactionEngine {
       };
     }
     if (!Array.isArray(events)) events = [];
-    const key = session?.id || DEFAULT_KEY;
+    const _key = session?.id || DEFAULT_KEY;
     const cursor = this.captureCursorStart(session, events, settings);
     let next = cursor;
     let retry = null;
@@ -2361,7 +2358,7 @@ export default class SpineCompactionEngine extends BasicCompactionEngine {
   captureNew(session, events, settings = readSettings(this.liveConfig)) {
     if (this.standDown?.()) return new Set();
     if (!Array.isArray(events)) events = [];
-    const key = session?.id || DEFAULT_KEY;
+    const _key = session?.id || DEFAULT_KEY;
     const cursor = this.captureCursorStart(session, events, settings);
     let next = cursor;
     let retry = null;
@@ -2378,10 +2375,7 @@ export default class SpineCompactionEngine extends BasicCompactionEngine {
           const cached = this.cachedCaptureFor(session, event);
           const record = cached && !cached.retryable ? cached : this.captureOne(session, event);
           this.noteCaptureResult(session, event, record);
-          if (record?.unrecoverable) {
-            // Advance beyond an already-pruned result so later events can be
-            // captured on the same catch-up pass.
-          } else if (record?.retryable && retry === null) retry = seq;
+          if (record?.unrecoverable) { /* intentionally ignored */ } else if (record?.retryable && retry === null) retry = seq;
           else if (record?.ok === false && !record.retryable && blocked === null) blocked = seq;
         }
       }
@@ -2442,8 +2436,8 @@ export default class SpineCompactionEngine extends BasicCompactionEngine {
     } catch (error) {
       noteShadowWarning(this.ctx?.logger, error);
     } finally {
-      if (fd !== undefined) { try { closeSync(fd); } catch {} }
-      if (tmp) { try { unlinkSync(tmp); } catch {} }
+      if (fd !== undefined) { try { closeSync(fd); } catch { /* intentionally ignored */ } }
+      if (tmp) { try { unlinkSync(tmp); } catch { /* intentionally ignored */ } }
     }
   }
 
@@ -2535,7 +2529,7 @@ export default class SpineCompactionEngine extends BasicCompactionEngine {
 
   captureSession(session) {
     if (this.standDown?.()) return new Set();
-    const key = session?.id || DEFAULT_KEY;
+    const _key = session?.id || DEFAULT_KEY;
     const events = session?.snapshotEvents?.() || [];
     const fingerprint = this.captureRecoveryFingerprint(session, events);
     if (this.captureRecoveryHolds.get(key) === fingerprint) {

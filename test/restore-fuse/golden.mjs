@@ -29,15 +29,15 @@ const sameBytes = (a, b) => Buffer.compare(Buffer.from(a, "utf8"), Buffer.from(b
 
 function makeEngine() {
   const ctx = new Context();
-  ctx.logger = { info() {}, debug() {}, warn() {} };
+  ctx.logger = { info() { /* intentionally ignored */ }, debug() { /* intentionally ignored */ }, warn() { /* intentionally ignored */ } };
   ctx.sessions = {};
-  ctx.sessions.flush = async () => {};
+  ctx.sessions.flush = async () => { /* intentionally ignored */ };
   ctx.tokenMeter = {
     measure: () => ({ nodes: [], totalTokens: 0, totalHeuristicTokens: 0 }),
     estimateMessage: () => 200,
   };
   ctx.llm = new Proxy({}, { get: () => () => { throw new Error("model calls forbidden"); } });
-  ctx.provide("toolResultPruner", { pruneSession() {} });
+  ctx.provide("toolResultPruner", { pruneSession() { /* intentionally ignored */ } });
   const engine = new index.default(ctx.isolate("compaction"), { auto: false });
   engine.rawSeenOverride = new Map();
   return engine;

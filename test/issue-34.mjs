@@ -168,7 +168,7 @@ test("#34 keeps the cursor at the first retryable catch-up result", () => {
   engine.callIndex = new Map();
   engine.captureCursor = new Map([["s", 0]]);
   engine.persistCapture = false;
-  engine.writeCaptureCursor = () => {};
+  engine.writeCaptureCursor = () => { /* ignored */ };
   engine.captureOne = () => ({ ok: false, retryable: true });
   const session = { id: "s", surface: { nodes: [] }, eventAt() { return undefined; } };
   const events = [
@@ -188,7 +188,7 @@ test("#34 rewinds the batch index when the last event is retryable", () => {
   engine.callIndex = new Map();
   engine.captureCursor = new Map([["s", 0]]);
   engine.persistCapture = false;
-  engine.writeCaptureCursor = () => {};
+  engine.writeCaptureCursor = () => { /* ignored */ };
   engine.captureOne = () => ({ ok: false, retryable: true });
   const session = { id: "s", surface: { nodes: [0] }, eventAt() { return this.event; } };
   session.event = { seq: 0, type: "tool/result", data: { message: { toolCallId: "last" } } };
@@ -205,7 +205,7 @@ test("#34 rewinds the batch index when an older visible raw becomes retryable", 
   engine.callIndex = new Map();
   engine.captureCursor = new Map([["s", 0]]);
   engine.persistCapture = false;
-  engine.writeCaptureCursor = () => {};
+  engine.writeCaptureCursor = () => { /* ignored */ };
   const events = Array.from({ length: 260 }, (_, seq) => ({
     seq,
     type: "tool/result",

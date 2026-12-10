@@ -11,7 +11,6 @@ import {
   inCooldown,
   lastSourceKindAgeMs,
   lastSourceKindSeq,
-  officialCompactionAgeMs,
   resolveCooldownMs,
 } from '../cooldown.js';
 
@@ -33,13 +32,13 @@ function card(kind, time) {
 
 test('没有官方卡片时视为「从未发生」：age=Infinity、不冷却', () => {
   const session = fakeSession([card(null, NOW - 1000), card('spine-checkpoint', NOW - 500)]);
-  assert.equal(officialCompactionAgeMs(session, NOW), Infinity);
+  assert.equal(lastSourceKindAgeMs(session, OFFICIAL_COMPACTION_KIND, NOW), Infinity);
   assert.equal(inCooldown(session, { now: NOW }), false);
 });
 
 test('刚压完（窗口内）：判定为冷却', () => {
   const session = fakeSession([card(OFFICIAL_COMPACTION_KIND, NOW - 30_000)]);
-  assert.equal(officialCompactionAgeMs(session, NOW), 30_000);
+  assert.equal(lastSourceKindAgeMs(session, OFFICIAL_COMPACTION_KIND, NOW), 30_000);
   assert.equal(inCooldown(session, { now: NOW }), true, '默认 5 分钟窗口内应冷却');
 });
 
@@ -59,7 +58,7 @@ test('取最近一条：中间夹一条更新的官方卡片时以它为准', ()
     card(OFFICIAL_COMPACTION_KIND, NOW - 600_000),
     card(null, NOW - 5_000),
   ]);
-  assert.equal(officialCompactionAgeMs(session, NOW), 600_000, '仍取 10 分钟前那条，超窗口');
+  assert.equal(lastSourceKindAgeMs(session, OFFICIAL_COMPACTION_KIND, NOW), 600_000, '仍取 10 分钟前那条，超窗口');
   const recent = fakeSession([card(OFFICIAL_COMPACTION_KIND, NOW - 600_000), card(OFFICIAL_COMPACTION_KIND, NOW - 20_000)]);
   assert.equal(recent && lastSourceKindAgeMs(recent, OFFICIAL_COMPACTION_KIND, NOW), 20_000);
 });
@@ -80,7 +79,7 @@ test('resolveCooldownMs：缺省 0；0/负数=关闭；正数生效', () => {
 });
 
 test('空会话/异常输入不抛错', () => {
-  assert.equal(officialCompactionAgeMs({ surface: { nodes: [] } }, NOW), Infinity);
+  assert.equal(lastSourceKindAgeMs({ surface: { nodes: [] } }, OFFICIAL_COMPACTION_KIND, NOW), Infinity);
   assert.equal(inCooldown({}, { now: NOW }), false);
 });
 

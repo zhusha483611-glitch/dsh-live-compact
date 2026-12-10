@@ -85,12 +85,12 @@ export function makeRuntime({ src, rootDir } = {}) {
   h.engine = (config = {}, engineKind = "local", Engine = src.Spine) => {
     const ctx = new Context();
     contexts.push(ctx);
-    ctx.logger = { info: (line) => h.infos.push(line), debug() {}, warn: (line) => h.warnings.push(line) };
+    ctx.logger = { info: (line) => h.infos.push(line), debug() { /* intentionally ignored */ }, warn: (line) => h.warnings.push(line) };
     ctx.sessions = {};
-    ctx.sessions.flush = async () => {};
+    ctx.sessions.flush = async () => { /* intentionally ignored */ };
     ctx.tokenMeter = { measure: (session) => fixtures.get(session).measure(), estimateMessage: () => 200 };
     ctx.llm = new Proxy({}, { get: () => () => { h.modelCalls++; throw new Error("model calls forbidden"); } });
-    ctx.provide("toolResultPruner", { pruneSession() {} });
+    ctx.provide("toolResultPruner", { pruneSession() { /* intentionally ignored */ } });
     const engine = new Engine(ctx.isolate("compaction"), { auto: false, ...config });
     engine.engineFor = () => ({ engine: engineKind, source: "fixture" });
     return { engine, ctx };

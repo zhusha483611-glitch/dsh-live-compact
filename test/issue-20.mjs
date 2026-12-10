@@ -119,7 +119,7 @@ test("a stale persisted cursor does not recapture the whole log", () => {
   engine.captureCursor = new Map();
   engine.persistCapture = true;
   engine.readCaptureCursor = () => 80;
-  engine.writeCaptureCursor = () => {};
+  engine.writeCaptureCursor = () => { /* ignored */ };
   engine.captureOne = (_session, event) => { seen.push(event.seq); };
   const events = [];
   for (let i = 0; i < 40; i += 1) {
@@ -155,7 +155,7 @@ test("replaying many tool results spawns once, not once per result", () => {
     const engine = Object.create(Spine.prototype);
     engine.rawSeen = new Map();
     engine.callIndex = new Map();
-    engine.ctx = { logger: { warn() {} } };
+    engine.ctx = { logger: { warn() { /* intentionally ignored */ } } };
     const session = { id: "s" };
     const access = { platform: "win32", env: ENV, execFile: fakeExec(calls) };
     for (let i = 0; i < 40; i += 1) {

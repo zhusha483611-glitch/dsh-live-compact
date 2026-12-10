@@ -30,7 +30,7 @@ window.__ModuleLoader__.load({
             if (Array.isArray(value) && value.every((id) => typeof id === "string" && id.length > 0)) {
               return { kind: "set", value };
             }
-          } catch {}
+          } catch { /* intentionally ignored */ }
         }
         return { kind: "set", value: raw };
       },
@@ -140,7 +140,7 @@ window.__ModuleLoader__.load({
     return {
       inject: ["slots", "locale", "configForms"],
       apply(ctx) {
-        const t = ctx.locale.bind("liveCompact");
+        ctx.locale.bind("liveCompact");
         ctx.effect(() => ctx.locale.register("liveCompact", { zh, en }), "live-compact: settings dictionary");
         const model = new SettingsFormModel(ctx.configForms.get(NS), [PRESET_FIELD, ...KEYS.map(settingsNumberField)]);
         const store = model.bind(() => ({

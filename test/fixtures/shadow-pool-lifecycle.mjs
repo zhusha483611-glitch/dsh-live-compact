@@ -26,7 +26,7 @@ try {
   const { default: Engine } = await import("../../index.js");
   const root = join(tmpdir(), `spine-pool-lifecycle-${process.pid}`);
   process.env.SPINE_SHADOW_DIR = root;
-  const host = { ctx: { logger: { warn() {}, info() {} } } };
+  const host = { ctx: { logger: { warn() { /* intentionally ignored */ }, info() { /* intentionally ignored */ } } } };
   const save = (name) => Engine.prototype.saveShadowAsync.call(host, [], true, join(root, name), "test");
   const first = save("first.txt");
   const old = workers[0];

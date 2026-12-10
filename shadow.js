@@ -203,7 +203,7 @@ function publishRotationOwner(file, record) {
     renameSync(temp, file);
   } finally {
     if (fd !== undefined) closeSync(fd);
-    try { unlinkSync(temp); } catch {}
+    try { unlinkSync(temp); } catch { /* intentionally ignored */ }
   }
 }
 
@@ -295,7 +295,7 @@ function publishRotationRecord(file, record) {
     if (fd !== undefined) closeSync(fd);
     // The temp is only an extra name. Cleanup must neither hide publication's
     // outcome nor discard the exact ownership handle of an already live lock.
-    if (created) { try { unlinkSync(temp); } catch {} }
+    if (created) { try { unlinkSync(temp); } catch { /* intentionally ignored */ } }
   }
 }
 
@@ -401,7 +401,7 @@ function acquireRotationGuard(root, identity) {
       // Publication succeeded, but acquisition never returned its ownership
       // handle. Retry validation before releasing only that exact root/object/
       // record; a replacement or an unreadable guard must remain untouched.
-      try { releaseRotationGuard(root, identity, guard); } catch {}
+      try { releaseRotationGuard(root, identity, guard); } catch { /* intentionally ignored */ }
       throw error;
     }
     if (error?.code === "ESHADOWLINKUNSUPPORTED") {
@@ -418,7 +418,7 @@ function acquireRotationGuard(root, identity) {
       }
       return recoverRotationGuard(root, identity, { owned: false, record: observed, linkless: true });
     }
-    try { touchExclusive(join(root, ROTATION_SHARED)); } catch {}
+    try { touchExclusive(join(root, ROTATION_SHARED)); } catch { /* intentionally ignored */ }
     if (error?.code !== "EEXIST") throw error;
   }
 
@@ -495,7 +495,7 @@ export function shadowRootForDir(dir) {
       path = join(realDirectory(dirname(resolve(dir))), basename(dir));
     }
     if (path === root || dirname(path) === root) return configured;
-  } catch {}
+  } catch { /* intentionally ignored */ }
   if (existsSync(join(dirname(dir), ROTATION_OWNER)) || existsSync(join(dirname(dir), ROTATION_SHARED))) return dirname(dir);
   return dir;
 }
@@ -564,7 +564,7 @@ export function withShadowRoot(dir, action) {
     const owner = join(root, ROTATION_OWNER);
     let token = "";
     let currentOwner;
-    try { currentOwner = readRotationOwner(owner); } catch {}
+    try { currentOwner = readRotationOwner(owner); } catch { /* intentionally ignored */ }
     const ownsCurrent = currentOwner?.pid === process.pid && currentOwner?.id === rotationOwner;
     if (optedIn && !existsSync(shared) && !ownsCurrent) {
       shadowUsage = null;
@@ -574,7 +574,7 @@ export function withShadowRoot(dir, action) {
       try {
         const record = readRotationOwner(owner);
         token = record.pid === process.pid && record.id === rotationOwner ? record.id : "";
-      } catch {}
+      } catch { /* intentionally ignored */ }
       if (token !== rotationOwner || !optedIn) touchExclusive(shared);
     }
     const exclusive = optedIn && token === rotationOwner && !existsSync(shared);
@@ -589,7 +589,7 @@ export function withShadowRoot(dir, action) {
       shadowUsage = null;
       // A transient verification failure must not strand a live owned lock.
       // Retry only with the original handle and the same verification checks.
-      if (guard.owned) { try { releaseRotationGuard(root, identity, guard); } catch {} }
+      if (guard.owned) { try { releaseRotationGuard(root, identity, guard); } catch { /* intentionally ignored */ } }
       throw coordinationError(error);
     }
   }
@@ -654,7 +654,7 @@ function rememberLockedEntry(map, key, value) {
 function releaseLockedFile(path) {
   try {
     lockedFiles.delete(join(realDirectory(dirname(path)), basename(path)));
-  } catch {}
+  } catch { /* intentionally ignored */ }
 }
 
 export function shadowAccessFused() {
@@ -1012,7 +1012,7 @@ function initShadowRawPinBus() {
   installWorkerExitHook();
   const publishEnvBus = (buf) => {
     trackRawPinBusBuffer(buf);
-    try { setEnvironmentData(RAW_PIN_BUS_ENV_KEY, buf); } catch {}
+    try { setEnvironmentData(RAW_PIN_BUS_ENV_KEY, buf); } catch { /* intentionally ignored */ }
   };
   if (workerData?.rawPinBus instanceof SharedArrayBuffer && workerData.rawPinBus.byteLength === RAW_PIN_BUS_BYTES) {
     const view = new BigInt64Array(workerData.rawPinBus);
@@ -1023,7 +1023,7 @@ function initShadowRawPinBus() {
   }
   if (!isMainThread) {
     let inherited = null;
-    try { inherited = getEnvironmentData(RAW_PIN_BUS_ENV_KEY); } catch {}
+    try { inherited = getEnvironmentData(RAW_PIN_BUS_ENV_KEY); } catch { /* intentionally ignored */ }
     if (inherited instanceof SharedArrayBuffer && inherited.byteLength === RAW_PIN_BUS_BYTES) {
       const view = new BigInt64Array(inherited);
       globalThis[RAW_PIN_BUS_SYMBOL] = inherited;
@@ -1064,7 +1064,7 @@ export function attachShadowRawPinBus(buffer) {
   shadowRawPinBus = new BigInt64Array(buffer);
   globalThis[RAW_PIN_BUS_SYMBOL] = buffer;
   trackRawPinBusBuffer(buffer);
-  try { setEnvironmentData(RAW_PIN_BUS_ENV_KEY, buffer); } catch {}
+  try { setEnvironmentData(RAW_PIN_BUS_ENV_KEY, buffer); } catch { /* intentionally ignored */ }
   registerStandaloneWorkerOwner(shadowRawPinBus, rotationOwner);
 }
 
@@ -1082,7 +1082,7 @@ export function shadowRawPinBusId() {
 
 function canonicalRawPinDir(dir) {
   const resolved = resolve(String(dir || ""));
-  try { return realDirectory(resolved); } catch {}
+  try { return realDirectory(resolved); } catch { /* intentionally ignored */ }
   const tail = [];
   let cur = resolved;
   while (true) {
@@ -1090,7 +1090,7 @@ function canonicalRawPinDir(dir) {
     if (parent === cur) return resolved;
     tail.unshift(basename(cur));
     cur = parent;
-    try { return join(realDirectory(cur), ...tail); } catch {}
+    try { return join(realDirectory(cur), ...tail); } catch { /* intentionally ignored */ }
   }
 }
 
@@ -1611,9 +1611,9 @@ function probeHardlinkSupport(dir) {
   } catch {
     return "error";
   } finally {
-    if (fd !== undefined) { try { closeSync(fd); } catch {} }
-    if (created2) { try { unlinkSync(probe2); } catch {} }
-    if (created1) { try { unlinkSync(probe1); } catch {} }
+    if (fd !== undefined) { try { closeSync(fd); } catch { /* intentionally ignored */ } }
+    if (created2) { try { unlinkSync(probe2); } catch { /* intentionally ignored */ } }
+    if (created1) { try { unlinkSync(probe1); } catch { /* intentionally ignored */ } }
   }
 }
 
@@ -1727,7 +1727,7 @@ export function clearLinklessMarker(marker, expectedIdentity = "") {
   try {
     if (expectedIdentity && shadowFileIdentity(marker) !== expectedIdentity) return;
     unlinkSync(marker);
-  } catch {}
+  } catch { /* intentionally ignored */ }
   releaseLockedFile(marker);
 }
 
@@ -1762,7 +1762,7 @@ export function acquireExclusiveClaimChain(dir, initialKey, access, root, { rele
       if (releasable && publishedIdentity) {
         try {
           if (shadowFileIdentity(claim) === publishedIdentity) unlinkSync(claim);
-        } catch {}
+        } catch { /* intentionally ignored */ }
         releaseLockedFile(claim);
       }
       if (error?.code !== "EEXIST") throw error;
@@ -1843,7 +1843,7 @@ export function releaseExclusiveClaim(claim) {
     unlinkSync(claim.path);
     releaseLockedFile(claim.path);
     return;
-  } catch {}
+  } catch { /* intentionally ignored */ }
   // Unlink failed transiently: tombstone the exact verified inode with
   // "released\n" so any peer (different module or different process) chains
   // past it immediately without waiting for our process to exit. NEVER unlink
@@ -1856,10 +1856,10 @@ export function releaseExclusiveClaim(claim) {
     if (shadowDescriptorIdentity(fd) === claim.identity) {
       writeSync(fd, "released\n", 0, "utf8");
       ftruncateSync(fd, 9);
-      try { fsyncSync(fd); } catch {}
+      try { fsyncSync(fd); } catch { /* intentionally ignored */ }
     }
-  } catch {} finally {
-    if (fd !== null) { try { closeSync(fd); } catch {} }
+  } catch { /* intentionally ignored */ } finally {
+    if (fd !== null) { try { closeSync(fd); } catch { /* intentionally ignored */ } }
   }
   releaseLockedFile(claim.path);
 }
@@ -1980,7 +1980,7 @@ function readRawPinJournalEntry(filePath) {
     if (error?.code === "ENOENT") return "missing";
     return null;
   } finally {
-    if (fd !== undefined) { try { closeSync(fd); } catch {} }
+    if (fd !== undefined) { try { closeSync(fd); } catch { /* intentionally ignored */ } }
   }
 }
 
@@ -2075,7 +2075,7 @@ function readRawPinsOnce(dir) {
     if (afterIdentity !== baseIdentity) return { retry: true };
     return state;
   } finally {
-    if (fd !== undefined) { try { closeSync(fd); } catch {} }
+    if (fd !== undefined) { try { closeSync(fd); } catch { /* intentionally ignored */ } }
   }
 }
 
@@ -2164,8 +2164,8 @@ function writeRawPinsLocked(dir, state, keepName = "", expectedIdentity = null) 
     created = false;
     return path;
   } finally {
-    if (fd !== undefined) { try { closeSync(fd); } catch {} }
-    if (created) { try { unlinkSync(temp); } catch {} }
+    if (fd !== undefined) { try { closeSync(fd); } catch { /* intentionally ignored */ } }
+    if (created) { try { unlinkSync(temp); } catch { /* intentionally ignored */ } }
   }
 }
 
@@ -2197,8 +2197,8 @@ function writeRawPinJournalLocked(dir, seq, name) {
     created = false;
     return path;
   } finally {
-    if (fd !== undefined) { try { closeSync(fd); } catch {} }
-    if (created) { try { unlinkSync(temp); } catch {} }
+    if (fd !== undefined) { try { closeSync(fd); } catch { /* intentionally ignored */ } }
+    if (created) { try { unlinkSync(temp); } catch { /* intentionally ignored */ } }
   }
 }
 
@@ -2271,7 +2271,7 @@ export function recordSessionRawPin(dir, rawFileName, root = shadowRootForDir(di
       try {
         const info = lstatSync(journalPath, { bigint: true });
         if (info.isFile() && info.nlink === 1n) unlinkSync(journalPath);
-      } catch {}
+      } catch { /* intentionally ignored */ }
     }
     noteObservedRawPinSeq(canonDir, state.seq);
     bumpSessionRawPinEpoch();
@@ -2329,7 +2329,7 @@ function readPendingCutSidecar(backupPath, alive = processAlive, recoveredOwner 
     if (error?.code === "ENOENT" || error?.code === "ENOTDIR") return "absent";
     return "unknown";
   } finally {
-    if (fd !== undefined) { try { closeSync(fd); } catch {} }
+    if (fd !== undefined) { try { closeSync(fd); } catch { /* intentionally ignored */ } }
   }
 }
 
@@ -2407,7 +2407,7 @@ function markCutPendingLocked(backupFile) {
             unlinkSync(scoped);
             created = false;
           }
-        } catch {}
+        } catch { /* intentionally ignored */ }
         throw unlinkError;
       }
       noteTouchedSessionRaw(parent, name);
@@ -2437,7 +2437,7 @@ function markCutPendingLocked(backupFile) {
     noteTouchedSessionRaw(parent, name);
     return { path: scoped, identity: createdIdentity };
   } catch (error) {
-    if (fd !== undefined) { try { closeSync(fd); } catch {} }
+    if (fd !== undefined) { try { closeSync(fd); } catch { /* intentionally ignored */ } }
     if (tempCreated) {
       try {
         const sameParent = !parentIdentity || directoryIdentity(parent) === parentIdentity;
@@ -2447,7 +2447,7 @@ function markCutPendingLocked(backupFile) {
             unlinkSync(temp);
           }
         }
-      } catch {}
+      } catch { /* intentionally ignored */ }
     }
     if (created) {
       try {
@@ -2458,7 +2458,7 @@ function markCutPendingLocked(backupFile) {
             unlinkSync(scoped);
           }
         }
-      } catch {}
+      } catch { /* intentionally ignored */ }
     }
     throw error;
   } finally {
@@ -2500,8 +2500,8 @@ function markCutOrphanedLocked(backupFile) {
     created = false;
     return true;
   } finally {
-    if (fd !== undefined) { try { closeSync(fd); } catch {} }
-    if (created) { try { unlinkSync(temp); } catch {} }
+    if (fd !== undefined) { try { closeSync(fd); } catch { /* intentionally ignored */ } }
+    if (created) { try { unlinkSync(temp); } catch { /* intentionally ignored */ } }
   }
 }
 
@@ -2567,7 +2567,7 @@ function trySweepInterruptedStagingPairLocked(dirPath, backupName, backupPath, n
         stagingPath = candidate;
         break;
       }
-    } catch {}
+    } catch { /* intentionally ignored */ }
   }
   if (!stagingPath) return false;
   let fd;
@@ -2601,7 +2601,7 @@ function trySweepInterruptedStagingPairLocked(dirPath, backupName, backupPath, n
   } catch {
     return false;
   } finally {
-    if (fd !== undefined) { try { closeSync(fd); } catch {} }
+    if (fd !== undefined) { try { closeSync(fd); } catch { /* intentionally ignored */ } }
   }
   try {
     unlinkSync(stagingPath);
@@ -2758,7 +2758,7 @@ export function appendDecision(dir, record = {}, { protectPaths = [], rotationIO
       const cap = shadowMaxBytes();
       let knownUsage = decisionUsageBytes.get(rotationKey);
       let rootMtime = null;
-      try { rootMtime = statSync(rotationKey).mtimeMs; } catch {}
+      try { rootMtime = statSync(rotationKey).mtimeMs; } catch { /* intentionally ignored */ }
       const knownMtime = decisionUsageMtime.get(rotationKey);
       const fastPath = rotationScope.exclusive && shadowUsage?.root === rotationKey &&
         shadowUsage?.identity === rotationScope.identity &&
@@ -2777,7 +2777,7 @@ export function appendDecision(dir, record = {}, { protectPaths = [], rotationIO
         decisionRotationAt.set(rotationKey, now);
         knownUsage = rotation.used;
         decisionUsageBytes.set(rotationKey, knownUsage);
-        try { decisionUsageMtime.set(rotationKey, statSync(rotationKey).mtimeMs); } catch {}
+        try { decisionUsageMtime.set(rotationKey, statSync(rotationKey).mtimeMs); } catch { /* intentionally ignored */ }
       } else if (Number.isSafeInteger(knownUsage) && knownUsage + incomingBytes > cap) {
         return false;
       }
@@ -2855,10 +2855,10 @@ function acquireStatsLock(lock) {
       return fd;
     } catch (error) {
       if (fd !== undefined) {
-        try { closeSync(fd); } catch {}
+        try { closeSync(fd); } catch { /* intentionally ignored */ }
       }
       if (created) {
-        try { unlinkSync(lock); } catch {}
+        try { unlinkSync(lock); } catch { /* intentionally ignored */ }
       }
       if (error?.code !== "EEXIST") return null;
       let pid = null;
@@ -2887,17 +2887,17 @@ function acquireStatsLock(lock) {
           fsyncSync(recoveryFd);
         } catch (recoveryError) {
           if (recoveryFd !== undefined) {
-            try { closeSync(recoveryFd); } catch {}
-            try { unlinkSync(recovery); } catch {}
+            try { closeSync(recoveryFd); } catch { /* intentionally ignored */ }
+            try { unlinkSync(recovery); } catch { /* intentionally ignored */ }
           }
           if (recoveryError?.code === "EEXIST") {
             let recoveryPid = null;
             try {
               const text = readFileSync(recovery, "utf8").trim();
               recoveryPid = /^[1-9]\d*$/.test(text) ? Number(text) : null;
-            } catch {}
+            } catch { /* intentionally ignored */ }
             if (recoveryPid !== null && processAlive(recoveryPid) === false) {
-              try { unlinkSync(recovery); } catch {}
+              try { unlinkSync(recovery); } catch { /* intentionally ignored */ }
               continue;
             }
           }
@@ -2909,16 +2909,16 @@ function acquireStatsLock(lock) {
           try {
             current = readFileSync(lock, "utf8").trim();
             currentStat = statSync(lock);
-          } catch {}
+          } catch { /* intentionally ignored */ }
           const unchanged = current === observedText && currentStat && observedStat &&
             currentStat.dev === observedStat.dev && currentStat.ino === observedStat.ino &&
             currentStat.size === observedStat.size && currentStat.mtimeMs === observedStat.mtimeMs;
           if (unchanged && (dead || legacyEmpty)) {
-            try { unlinkSync(lock); removed = true; } catch {}
+            try { unlinkSync(lock); removed = true; } catch { /* intentionally ignored */ }
           }
         } finally {
-          try { closeSync(recoveryFd); } catch {}
-          try { unlinkSync(recovery); } catch {}
+          try { closeSync(recoveryFd); } catch { /* intentionally ignored */ }
+          try { unlinkSync(recovery); } catch { /* intentionally ignored */ }
         }
         if (removed) continue;
       }
@@ -2937,8 +2937,8 @@ function withCutStatsLock(dir, action) {
   } catch {
     return null;
   } finally {
-    try { closeSync(fd); } catch {}
-    try { unlinkSync(lock); } catch {}
+    try { closeSync(fd); } catch { /* intentionally ignored */ }
+    try { unlinkSync(lock); } catch { /* intentionally ignored */ }
   }
 }
 
@@ -2984,7 +2984,7 @@ function replaceLog(file, observed, retained, incoming) {
     verifyLogFile(file, observed);
     renameSync(tmp, file);
   } finally {
-    try { unlinkSync(tmp); } catch {}
+    try { unlinkSync(tmp); } catch { /* intentionally ignored */ }
   }
 }
 
@@ -3047,7 +3047,7 @@ function writeCutStats(dir, next) {
     renameSync(tmp, file);
     return next;
   } finally {
-    try { unlinkSync(tmp); } catch {}
+    try { unlinkSync(tmp); } catch { /* intentionally ignored */ }
   }
 }
 
@@ -3084,9 +3084,9 @@ export function flushDrainStats(dir, notes, meta = {}) {
           drains: prev.drains + 1,
           updatedAt: new Date().toISOString(),
         });
-      } catch {}
+      } catch { /* intentionally ignored */ }
     }
-    try { appendBoundedLog(join(dir, CUTS_NAME), `${lines.join("\n")}\n`, CUTS_LOG_MAX_BYTES); } catch {}
+    try { appendBoundedLog(join(dir, CUTS_NAME), `${lines.join("\n")}\n`, CUTS_LOG_MAX_BYTES); } catch { /* intentionally ignored */ }
   });
   return charged;
 }
@@ -3476,13 +3476,13 @@ function createPerWriterWxMarker(file, access, writeToken) {
     wxCreated = true;
     wxId = shadowFileIdentity(marker, wxFd);
     wxId = tightenCreatedShadow(marker, wxFd, access) || wxId;
-    try { fsyncSync(wxFd); } catch {}
+    try { fsyncSync(wxFd); } catch { /* intentionally ignored */ }
     const opened = wxFd;
     wxFd = null;
     closeSync(opened);
     return { path: marker, identity: wxId || shadowFileIdentity(marker) };
   } catch (error) {
-    if (wxFd !== null) { try { closeSync(wxFd); } catch {} }
+    if (wxFd !== null) { try { closeSync(wxFd); } catch { /* intentionally ignored */ } }
     if (wxCreated) clearLinklessMarker(marker, wxId);
     throw error;
   }
@@ -3537,7 +3537,7 @@ function createPerWriterWxiMarkerForInfo(file, info, access, linklessDigest, onC
     onCreated?.({ path: marker, identity: finalId });
     return { path: marker, identity: finalId };
   } catch (error) {
-    if (wxiFd !== null) { try { closeSync(wxiFd); } catch {} }
+    if (wxiFd !== null) { try { closeSync(wxiFd); } catch { /* intentionally ignored */ } }
     if (wxiCreated) clearLinklessMarker(marker, wxiId);
     throw error;
   }
@@ -3655,7 +3655,7 @@ function writeShadowFileLocked(file, body, access, { exclusive, noLinklessFallba
             if (st.isFile() && st.nlink === 2n && st.dev === op.dev && st.ino === op.ino) {
               unlink(file);
             }
-          } catch {}
+          } catch { /* intentionally ignored */ }
           throw unlinkError;
         }
         protectedPath = file;
@@ -3705,7 +3705,7 @@ function writeShadowFileLocked(file, body, access, { exclusive, noLinklessFallba
             rawDescriptorInfo = { dev: st.dev, ino: st.ino, birthtimeNs: st.birthtimeNs };
             rawDescriptorIdentity = accessIdentity(st);
           }
-        } catch {}
+        } catch { /* intentionally ignored */ }
         publishedIdentity = shadowFileIdentity(file, fd) || rawDescriptorIdentity;
         verifyRotationScope();
         if (parentIdentity && directoryIdentity(dir) !== parentIdentity) {
@@ -3783,11 +3783,11 @@ function writeShadowFileLocked(file, body, access, { exclusive, noLinklessFallba
     if (fd !== null) {
       try {
         closeSync(fd);
-      } catch {}
+      } catch { /* intentionally ignored */ }
     }
 
     let sameParent = false;
-    try { sameParent = !parentIdentity || directoryIdentity(dir) === parentIdentity; } catch {}
+    try { sameParent = !parentIdentity || directoryIdentity(dir) === parentIdentity; } catch { /* intentionally ignored */ }
     let rollbackError = null;
     let wxiRemoved = false;
     let fileUnlinked = false;
@@ -3837,7 +3837,7 @@ function writeShadowFileLocked(file, body, access, { exclusive, noLinklessFallba
         try {
           verifyRotationScope();
           canRestoreDisk = shadowFileIdentity(file) === publishedIdentity;
-        } catch {}
+        } catch { /* intentionally ignored */ }
         if (canRestoreDisk) {
           try {
             createPerWriterWxiMarkerForInfo(
@@ -3848,7 +3848,7 @@ function writeShadowFileLocked(file, body, access, { exclusive, noLinklessFallba
               null,
               wxWriteToken,
             );
-          } catch {}
+          } catch { /* intentionally ignored */ }
         }
       }
       registerStrandedWxi(wxWriteToken, canonicalFile, publishedIdentity, linklessDigest);
@@ -4046,7 +4046,7 @@ export function saveShadowTransaction({
         if (info.isFile() && info.nlink === 1n && shadowFileIdentity(owned.path) === owned.identity) {
           unlinkSync(owned.path);
         }
-      } catch {}
+      } catch { /* intentionally ignored */ }
     };
     try {
       // Fail closed AND reserve the cut/official destination BEFORE writing
@@ -4135,7 +4135,7 @@ export function saveShadowTransaction({
       if (!bodyWritten) {
         if (!existsSync(file)) cleanupOwnedPending();
         else if (pendingCreated) {
-          try { markCutOrphanedLocked(file); } catch {}
+          try { markCutOrphanedLocked(file); } catch { /* intentionally ignored */ }
         }
       }
       // Never delete the session owner under a non-exclusive lock, on EEXIST
@@ -4331,7 +4331,7 @@ function rotateShadowLocked({
       if (!attemptedWxiMarkers.length || !rawFileIdentity) return;
       const canonicalPath = canonicalRawPinDir(file.path);
       let scopeOk = false;
-      try { verifyRotationScope(); scopeOk = true; } catch {}
+      try { verifyRotationScope(); scopeOk = true; } catch { /* intentionally ignored */ }
       const stillSameInode = scopeOk && shadowFileIdentity(file.path) === rawFileIdentity;
       const info = stillSameInode ? parseInodeIdentity(rawFileIdentity) : null;
       for (const m of attemptedWxiMarkers) {
@@ -4343,7 +4343,7 @@ function rotateShadowLocked({
         if (info && m.pid && m.token && !shadowFileIdentity(m.path)) {
           try {
             createPerWriterWxiMarkerForInfo(file.path, info, access, digest, null, m.token, m.pid);
-          } catch {}
+          } catch { /* intentionally ignored */ }
         }
       }
     };
@@ -4359,7 +4359,7 @@ function rotateShadowLocked({
           attemptedWxiMarkers.push(m);
           if (unlink === unlinkSync) clearLinklessMarker(m.path, m.identity);
           else {
-            try { unlink(m.path); } catch {}
+            try { unlink(m.path); } catch { /* intentionally ignored */ }
             releaseLockedFile(m.path);
           }
           if (!pathDefinitelyAbsent(m.path)) allWxiRemoved = false;
@@ -4392,13 +4392,13 @@ function rotateShadowLocked({
       if (rawFileIdentity) clearStrandedWxiByPathInode(file.path, rawFileIdentity);
       try {
         unlink(`${file.path}.meta.json`);
-      } catch {}
+      } catch { /* intentionally ignored */ }
       if (rawMarkers?.state === "dead") {
         for (const m of rawMarkers.deadMarkers) {
           if (m.expectedInode !== null) continue;
           if (unlink === unlinkSync) clearLinklessMarker(m.path, m.identity);
           else {
-            try { unlink(m.path); } catch {}
+            try { unlink(m.path); } catch { /* intentionally ignored */ }
             releaseLockedFile(m.path);
           }
         }
@@ -4406,7 +4406,7 @@ function rotateShadowLocked({
       if (existsSync(`${file.path}.wx`)) {
         try {
           unlink(`${file.path}.wx`);
-        } catch {}
+        } catch { /* intentionally ignored */ }
       }
       // meta.json 通常已随之删除；即便 unlink 因占用等失败，释放缓存条目也是
       // 安全方向——下次 tightenShadow 会重新收紧（fail-closed），不会绕过锁。
@@ -4417,7 +4417,7 @@ function rotateShadowLocked({
       try {
         if (unlink === unlinkSync) unlinkPendingSidecarLocked(file.path);
         else unlink(`${file.path}.pending`);
-      } catch {}
+      } catch { /* intentionally ignored */ }
     }
   }
   const fits = used + incomingBytes <= cap;

@@ -11,9 +11,9 @@ const saveShadowBodyAsync = Engine.prototype.saveShadowBodyAsync;
 assert.equal(typeof saveShadowBodyAsync, "function");
 
 const host = () => ({
-  ctx: { logger: { info() {}, warn() {} } },
-  warnShadowFull() {},
-  warnShadowOversize() {},
+  ctx: { logger: { info() { /* intentionally ignored */ }, warn() { /* intentionally ignored */ } } },
+  warnShadowFull() { /* intentionally ignored */ },
+  warnShadowOversize() { /* intentionally ignored */ },
 });
 const previous = new Map([
   ["SPINE_SHADOW_DIR", process.env.SPINE_SHADOW_DIR],

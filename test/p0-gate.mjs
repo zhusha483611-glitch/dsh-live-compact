@@ -407,7 +407,7 @@ await checkAsync("p0-12 commitSelectedSpan writes a path-free spine checkpoint",
             return chunk.tokens - 1;
           },
         },
-        sessions: { flush() {} },
+        sessions: { flush() { /* intentionally ignored */ } },
       },
       async summarize(input) {
         const received = JSON.stringify(input);
@@ -518,8 +518,8 @@ const writeCases = [
       return saveShadow.call(
         {
           ctx: { logger: {} },
-          warnShadowFull() {},
-          warnShadowOversize() {},
+          warnShadowFull() { /* intentionally ignored */ },
+          warnShadowOversize() { /* intentionally ignored */ },
         },
         [{ role: "user", content: "p0-secret span text" }],
         true,

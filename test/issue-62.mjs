@@ -31,8 +31,8 @@ test("#62 advances past an already-pruned result and captures later results", ()
   engine.callIndex = new Map();
   engine.captureCursor = new Map([["session-pruned", 0]]);
   engine.persistCapture = false;
-  engine.writeCaptureCursor = () => {};
-  engine.noteEvent = () => {};
+  engine.writeCaptureCursor = () => { /* ignored */ };
+  engine.noteEvent = () => { /* ignored */ };
   const captured = [];
   engine.captureOne = (_session, event) => {
     captured.push(event.seq);
@@ -54,8 +54,8 @@ test("#62 blocks a new body after an unrecoverable duplicate ID", () => {
   engine.callIndex = new Map();
   engine.captureCursor = new Map([["session-pruned", 0]]);
   engine.persistCapture = false;
-  engine.writeCaptureCursor = () => {};
-  engine.noteEvent = () => {};
+  engine.writeCaptureCursor = () => { /* ignored */ };
+  engine.noteEvent = () => { /* ignored */ };
   engine.captureOne = () => { throw new Error("must not recapture an unrecoverable duplicate"); };
   const session = { id: "session-pruned", surface: { nodes: [] }, eventAt() { return undefined; } };
   const events = [
@@ -81,7 +81,7 @@ test("#62 merges maintenanceRequested when reusing an in-flight catch-up", () =>
   engine.pendingCatchupJobs = new Set();
   engine.pendingCuts = new Set();
   engine.surfaceToolIds = () => [];
-  engine.queueCaptureCatchup = () => {};
+  engine.queueCaptureCatchup = () => { /* ignored */ };
   const agent = { session: { id: task.key, surface: { nodes: [] } } };
   assert.equal(engine.scheduleCaptureCatchup(agent, [], {}, { maintenanceRequested: true }), task);
   assert.equal(task.maintenanceRequested, true);

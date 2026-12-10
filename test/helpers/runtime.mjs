@@ -73,10 +73,10 @@ export function runtime(t, { liveSessions = false, modelTransport } = {}) {
   h.engine = (config = {}, engineKind = "local", Engine = Spine) => {
     const ctx = new Context();
     contexts.push(ctx);
-    ctx.logger = { info: (line) => h.infos.push(line), debug() {}, warn: (line) => h.warnings.push(line) };
+    ctx.logger = { info: (line) => h.infos.push(line), debug() { /* intentionally ignored */ }, warn: (line) => h.warnings.push(line) };
     if (liveSessions) new SessionStore(ctx);
     else ctx.sessions = {};
-    ctx.sessions.flush = async () => {};
+    ctx.sessions.flush = async () => { /* intentionally ignored */ };
     ctx.tokenMeter = { measure: (session) => fixtures.get(session).measure(), estimateMessage: () => 200 };
     ctx.llm = modelTransport
       ? { stream(options) { h.modelCalls++; return modelTransport(options); } }

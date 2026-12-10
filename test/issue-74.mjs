@@ -24,7 +24,7 @@ const liveRow = { id: "compaction-spine", name: LIVE, config: { auto: true } };
 async function host(t, { importLive, importStock, projections, throwOn } = {}) {
   const ctx = new Context();
   const warnings = [];
-  ctx.logger = { info() {}, debug() {}, warn: (line) => warnings.push(String(line)), error() {} };
+  ctx.logger = { info() { /* intentionally ignored */ }, debug() { /* intentionally ignored */ }, warn: (line) => warnings.push(String(line)), error() { /* intentionally ignored */ } };
   for (const service of ["llm", "tokenMeter", "sessions"]) ctx.provide(service, {});
   if (projections) ctx.provide("sessionProjections", projections);
   else await ctx.plugin(SessionProjections).await();

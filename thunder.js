@@ -8,6 +8,11 @@
 const PROSE_TOKEN_CAP = 32000;
 const CJK_CHARACTER = /[\p{Script=Han}\p{Script=Hangul}\p{Script_Extensions=Hiragana}\p{Script_Extensions=Katakana}]/u;
 
+/**
+ * @param {string} previous
+ * @param {string} next
+ * @returns {number}
+ */
 export function sharedPrefixLength(previous, next) {
   if (!previous || !next) return 0;
   const limit = Math.min(previous.length, next.length);
@@ -20,6 +25,10 @@ export function sharedPrefixLength(previous, next) {
 
 // 前缀没变才考虑少发。变了就整段重发，不要先附上全文再改口。
 // Send less only when the prefix is unchanged. If it changed, send the whole request.
+/**
+ * @param {{previous: string, next: string, modelKind?: string, prefixTokens?: number, attachMaxTokens?: number}} options
+ * @returns {"send-less" | "attach"}
+ */
 export function decideThunder({ previous, next, modelKind, prefixTokens, attachMaxTokens = 80000 }) {
   if (!previous || !next) return "send-less";
   const shared = sharedPrefixLength(previous, next);
@@ -29,6 +38,11 @@ export function decideThunder({ previous, next, modelKind, prefixTokens, attachM
   return "attach";
 }
 
+/**
+ * @param {string} text
+ * @param {number} tokens
+ * @returns {string}
+ */
 function limitProse(text, tokens) {
   // Twelfths of a token preserve the estimate at exact budget boundaries.
   const budget = Math.floor(tokens) * 12;
@@ -42,6 +56,12 @@ function limitProse(text, tokens) {
   return text;
 }
 
+/** @typedef {string | {role?: unknown, line?: unknown}} Fact */
+
+/**
+ * @param {{taskLine?: string, uncovered?: string, facts?: Fact[], proseTokens?: number}} options
+ * @returns {string}
+ */
 export function buildSendLess({ taskLine, uncovered, facts, proseTokens = PROSE_TOKEN_CAP }) {
   const kept = (facts || []).filter(Boolean).map((fact) => {
     if (typeof fact === "object" && fact !== null) {

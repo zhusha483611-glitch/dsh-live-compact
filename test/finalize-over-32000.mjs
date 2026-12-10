@@ -167,8 +167,8 @@ async function finalize(f, { Engine = SpineCompactionEngine, engine = "cloud", d
   const cuts = [];
   const ctx = new Context();
   ctx.tokenMeter = { measure: f.measure, estimateMessage: f.estimateMessage };
-  ctx.sessions = { flush: async () => {} };
-  ctx.logger = { info() {}, debug() {}, warn: (text) => warnings.push(text) };
+  ctx.sessions = { flush: async () => { /* intentionally ignored */ } };
+  ctx.logger = { info() { /* intentionally ignored */ }, debug() { /* intentionally ignored */ }, warn: (text) => warnings.push(text) };
   ctx.llm = new Proxy({}, { get() { throw new Error("model calls forbidden"); } });
   const instance = new Engine(ctx.isolate("compaction"), { auto: false });
   instance.engineFor = () => ({ engine, source: "fixture" });

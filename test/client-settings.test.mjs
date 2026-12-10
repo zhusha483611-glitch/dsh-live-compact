@@ -68,7 +68,7 @@ class ContractModel {
         if (Array.isArray(parsed) && parsed.every((id) => typeof id === "string" && id.length > 0)) {
           return { op: "set", path: [name], value: parsed };
         }
-      } catch {}
+      } catch { /* intentionally ignored */ }
       return { op: "set", path: [name], value: text };
     });
     const accepted = await this.scope.mutate(ops, this.scope.getSnapshot().revision);
@@ -114,8 +114,8 @@ function harness({ writable = true, accept = true } = {}) {
       return true;
     },
   };
-  function SettingsForm() {}
-  function SettingsValueField() {}
+  function SettingsForm() { /* intentionally ignored */ }
+  function SettingsValueField() { /* intentionally ignored */ }
   const primitives = { SettingsFormModel, settingsNumberField, SettingsForm, SettingsValueField };
   const effects = [];
   let bundle;
@@ -129,12 +129,12 @@ function harness({ writable = true, accept = true } = {}) {
     },
     locale: {
       bind: (ns) => (key) => dictionaries[ns]?.zh[key] ?? key,
-      register: (ns, dict) => { dictionaries[ns] = dict; return () => {}; },
+      register: (ns, dict) => { dictionaries[ns] = dict; return () => { /* ignored */ }; },
     },
     effect: (run) => { effects.push(run()); },
     slots: {
       inject: (name, register) => { assert.equal(name, "plugins.row.config"); return register(); },
-      register: (options, component) => { entry = options; Page = component; return () => {}; },
+      register: (options, component) => { entry = options; Page = component; return () => { /* ignored */ }; },
     },
   };
   const React = { createElement: (type, props, ...children) => ({ type, props: props ?? {}, children: children.flat() }) };

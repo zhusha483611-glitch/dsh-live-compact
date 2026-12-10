@@ -252,7 +252,7 @@ function failureBody(text) {
       }
       const body = streams.join("\n");
       if (body.trim()) return body;
-    } catch {}
+    } catch { /* intentionally ignored */ }
   }
   return raw;
 }
@@ -284,7 +284,7 @@ function boundaryFailure(raw) {
     try {
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === "object" && typeof parsed.exitCode === "number") return parsed.exitCode !== 0;
-    } catch {}
+    } catch { /* intentionally ignored */ }
   }
   return false;
 }
@@ -306,7 +306,7 @@ export function exitCodeOf(text) {
     try {
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === "object" && typeof parsed.exitCode === "number") return parsed.exitCode;
-    } catch {}
+    } catch { /* intentionally ignored */ }
   }
   return null;
 }
@@ -623,7 +623,7 @@ function recordOf(value) {
     try {
       const got = value.get();
       if (got && typeof got === "object" && !Array.isArray(got)) return got;
-    } catch {}
+    } catch { /* intentionally ignored */ }
   }
   return Array.isArray(value) ? null : value;
 }

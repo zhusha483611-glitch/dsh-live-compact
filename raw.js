@@ -169,8 +169,8 @@ function readExistingSafe(file, toolCallId, { includeText = false } = {}) {
       ...(includeText ? { text: stored.toString("utf8") } : {}),
     };
   } finally {
-    if (metaFd !== null) { try { closeSync(metaFd); } catch {} }
-    if (rawFd !== null) { try { closeSync(rawFd); } catch {} }
+    if (metaFd !== null) { try { closeSync(metaFd); } catch { /* intentionally ignored */ } }
+    if (rawFd !== null) { try { closeSync(rawFd); } catch { /* intentionally ignored */ } }
   }
 }
 
@@ -362,7 +362,7 @@ export function readRawToolResult({ dir, toolCallId, access = {}, tighten = true
         }
         throw Object.assign(new Error("spine: shadow directory verification failed during recovery read", { cause: error }), { code: "ESHADOWACCESS", step: "dir" });
       } finally {
-        if (dirFd !== null) { try { closeSync(dirFd); } catch {} }
+        if (dirFd !== null) { try { closeSync(dirFd); } catch { /* intentionally ignored */ } }
       }
     }
     // macOS/BSD & Windows: snapshot BOTH lexical and physical canonical
@@ -401,7 +401,7 @@ export function readRawToolResult({ dir, toolCallId, access = {}, tighten = true
         let higherAncestorTouched = false;
         const dirAfter = dirFd !== null ? fstatSync(dirFd, { bigint: true }) : statSync(dir, { bigint: true });
         let currentId = "";
-        try { currentId = directoryIdentity(dir); } catch {}
+        try { currentId = directoryIdentity(dir); } catch { /* intentionally ignored */ }
         if (dirAfter.ctimeNs !== dirBefore.ctimeNs || currentId !== expectedDirIdentity) {
           throw Object.assign(new Error("spine: shadow directory changed during recovery read"), { code: "ESHADOWACCESS", step: "dir" });
         }
@@ -438,7 +438,7 @@ export function readRawToolResult({ dir, toolCallId, access = {}, tighten = true
         }
         throw Object.assign(new Error("spine: shadow directory verification failed during recovery read", { cause: error }), { code: "ESHADOWACCESS", step: "dir" });
       } finally {
-        if (dirFd !== null) { try { closeSync(dirFd); } catch {} }
+        if (dirFd !== null) { try { closeSync(dirFd); } catch { /* intentionally ignored */ } }
       }
     }
   }
@@ -515,7 +515,7 @@ export function verifiedRaw(record, readFile = readFileSync) {
       const retryable = transientCaptureError(error);
       return { ok: false, toolCallId: id, ...(retryable ? { reason: "unreadable-file", retryable: true } : {}) };
     } finally {
-      if (fd !== null) { try { closeSync(fd); } catch {} }
+      if (fd !== null) { try { closeSync(fd); } catch { /* intentionally ignored */ } }
     }
   } else {
     try {
@@ -660,7 +660,7 @@ function captureToolResultLocked({
           try {
             const pre = lstatSync(file, { bigint: true });
             if (pre.isFile() && pre.nlink === 1n) preId = shadowFileIdentity(file);
-          } catch {}
+          } catch { /* intentionally ignored */ }
           if (preId) {
             const markers = inspectLinklessMarkers(dir, file);
             if (markers.state !== "live" && shadowFileIdentity(file) === preId && pathDefinitelyAbsent(metaPath)) {
@@ -676,7 +676,7 @@ function captureToolResultLocked({
                 } catch {
                   return null;
                 } finally {
-                  if (openedFd !== null) { try { closeSync(openedFd); } catch {} }
+                  if (openedFd !== null) { try { closeSync(openedFd); } catch { /* intentionally ignored */ } }
                 }
               };
               const stored = readRawInode(preId);

@@ -901,7 +901,7 @@ test("session/event cached reuse pins before rotation and prune guard refuses pr
   const lockFile = join(h.root, ".spine-rotation.lock");
   const holder = JSON.stringify({ v: 1, pid: process.pid, id: "a".repeat(48) }) + "\n";
   writeFileSync(lockFile, holder, { mode: 0o600 });
-  t.after(() => { try { unlinkSync(lockFile); } catch {} });
+  t.after(() => { try { unlinkSync(lockFile); } catch { /* intentionally ignored */ } });
   const prunesBefore = h.pruneCalls;
   const busyCap = engine.captureOne(f.session, f.session.eventAt(lateRound1[1]));
   assert.equal(busyCap.ok, false);
@@ -1939,7 +1939,7 @@ test("saturating 4,096 session bus slots preserves ordinary reclamation and Coun
   assert.equal(existsSync(rbLate.path), true, "overflow sketch must force-protect late raw past 1,200+ overflow sessions");
   // Clean up rbDir's live backups so they don't consume post-sat-session's tight 1200B root cap.
   for (const name of fs.readdirSync(rbDir)) {
-    try { unlinkSync(join(rbDir, name)); } catch {}
+    try { unlinkSync(join(rbDir, name)); } catch { /* intentionally ignored */ }
   }
 
   const dir = join(h.root, "post-sat-session");

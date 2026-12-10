@@ -15,8 +15,8 @@ test("#49 deferred catch-up never enters a serialized maintenance gate", async (
   engine.stateFor = () => ({ key: "session-a", warming: false });
   engine.liveConfig = {};
   engine.pendingCaptures = new Set();
-  engine.flushPendingCaptures = async () => {};
-  engine.scheduleCaptureCatchup = () => ({ finished: false, promise: new Promise(() => {}) });
+  engine.flushPendingCaptures = async () => { /* intentionally ignored */ };
+  engine.scheduleCaptureCatchup = () => ({ finished: false, promise: new Promise(() => { /* ignored */ }) });
   let maintenanceCalls = 0;
   const agent = {
     session: { id: "session-a", snapshotEvents: () => Array.from({ length: 129 }, (_, seq) => ({ seq })) },
@@ -32,7 +32,7 @@ test("#49 permanent capture blocks keep the cursor at the failed event", () => {
   engine.callIndex = new Map();
   engine.captureCursor = new Map([["session-a", 0]]);
   engine.persistCapture = false;
-  engine.writeCaptureCursor = () => {};
+  engine.writeCaptureCursor = () => { /* ignored */ };
   engine.captureOne = () => ({ ok: false, reason: "duplicate-tool-call-id", retryable: false });
   const session = { id: "session-a", surface: { nodes: [] }, eventAt() { return undefined; } };
   const event = { seq: 0, type: "tool/result", data: { message: { toolCallId: "reused" } } };

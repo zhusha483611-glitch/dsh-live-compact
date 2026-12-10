@@ -27,7 +27,7 @@ console.log("cuts =", f.summaries().length);
 const dirs = readdirSync(rootDir).filter((d) => d.startsWith("mem-"));
 for (const d of dirs) {
   const full = join(rootDir, d);
-  let entries = []; try { entries = readdirSync(full); } catch {}
+  let entries = []; try { entries = readdirSync(full); } catch { /* intentionally ignored */ }
   console.log("runtime dir:", d, "entries:", entries.join(" | "));
   const dec = join(full, "spine-decisions.jsonl");
   try {

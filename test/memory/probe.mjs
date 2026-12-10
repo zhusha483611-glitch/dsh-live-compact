@@ -39,7 +39,7 @@ console.log("阶段1 infos:", JSON.stringify(h.infos.slice(0, 8)));
 try {
   for (const d of readdirSync(join(here, ".tmp"))) {
     const full = join(here, ".tmp", d);
-    let names = []; try { names = readdirSync(full); } catch {}
+    let names = []; try { names = readdirSync(full); } catch { /* intentionally ignored */ }
     console.log("tmpdir:", d, "files:", names.length, names.slice(0, 6).join(" | "));
   }
 } catch (e) { console.log("tmpdir read fail:", e.message); }

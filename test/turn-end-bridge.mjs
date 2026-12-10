@@ -15,10 +15,10 @@ test("20 completed user tasks on turn/end produce repeated cloud cuts", async (t
   const agent = f.agent();
   engine.stateFor(agent);
   engine.scheduleCaptureCatchup = () => ({ finished: true, progressed: false, retryRequested: false });
-  engine.flushPendingCaptures = async () => {};
+  engine.flushPendingCaptures = async () => { /* intentionally ignored */ };
   // Real CLI agents can expose whenIdle() without ever resolving it after a
   // completed/disposed turn. A turn/end bridge must not depend on that hook.
-  agent.whenIdle = () => new Promise(() => {});
+  agent.whenIdle = () => new Promise(() => { /* ignored */ });
   let measured = 60000;
   const cuts = [];
   ctx.tokenMeter.measure = () => ({ nodes: f.measure().nodes, totalTokens: measured, totalHeuristicTokens: measured });
@@ -48,7 +48,7 @@ test("drain grows a legal tail into the larger low-water span", async (t) => {
   const agent = f.agent();
   engine.stateFor(agent);
   engine.scheduleCaptureCatchup = () => ({ finished: true, progressed: false, retryRequested: false });
-  engine.flushPendingCaptures = async () => {};
+  engine.flushPendingCaptures = async () => { /* intentionally ignored */ };
   ctx.tokenMeter.measure = () => ({ nodes: f.measure().nodes, totalTokens: 60000, totalHeuristicTokens: 60000 });
   const chunks = [];
   engine.commitSelectedSpan = async (_agent, chunk) => {
@@ -75,7 +75,7 @@ test("turn/end bridge keeps a boundary published after the callback", async (t) 
   const agent = f.agent();
   engine.stateFor(agent);
   engine.scheduleCaptureCatchup = () => ({ finished: true, progressed: false, retryRequested: false });
-  engine.flushPendingCaptures = async () => {};
+  engine.flushPendingCaptures = async () => { /* intentionally ignored */ };
   let measured = 60000;
   const cuts = [];
   ctx.tokenMeter.measure = () => ({ nodes: f.measure().nodes, totalTokens: measured, totalHeuristicTokens: measured });
@@ -105,7 +105,7 @@ test("turn-stopping runs maintenance before a disposed CLI agent can swallow it"
   const agent = f.agent();
   engine.stateFor(agent);
   engine.scheduleCaptureCatchup = () => ({ finished: true, progressed: false, retryRequested: false });
-  engine.flushPendingCaptures = async () => {};
+  engine.flushPendingCaptures = async () => { /* intentionally ignored */ };
   ctx.tokenMeter.measure = () => ({ nodes: f.measure().nodes, totalTokens: 60000, totalHeuristicTokens: 60000 });
   const chunks = [];
   engine.commitSelectedSpan = async (_agent, chunk) => {
@@ -385,8 +385,8 @@ test("turn-stopping does not mark a boundary when maintenance fails", async () =
   engine.stateFor = () => state;
   engine.liveConfig = {};
   engine.pendingCuts = new Set();
-  engine.flushPendingCaptures = async () => {};
-  engine.captureNew = () => {};
+  engine.flushPendingCaptures = async () => { /* intentionally ignored */ };
+  engine.captureNew = () => { /* ignored */ };
   engine.finishTurn = async () => false;
   await engine.runTurnStoppingMaintenance(agent, new AbortController().signal);
   assert.equal(state.lastStoppingTurnEndSeq, -1);
@@ -401,7 +401,7 @@ test("turn-stopping keeps a failed cut retryable", async (t) => {
   const agent = f.agent();
   engine.stateFor(agent);
   engine.scheduleCaptureCatchup = () => ({ finished: true, progressed: false, retryRequested: false });
-  engine.flushPendingCaptures = async () => {};
+  engine.flushPendingCaptures = async () => { /* intentionally ignored */ };
   ctx.tokenMeter.measure = () => ({ nodes: f.measure().nodes, totalTokens: 60000, totalHeuristicTokens: 60000 });
   engine.commitSelectedSpan = async () => false;
   f.user("失败切刀必须保留下一次边界重试。");
@@ -429,7 +429,7 @@ test("failed catch-up keeps the stopping owner barrier", () => {
     finished: false,
     failed: true,
     promise: Promise.resolve(),
-    resolve() {},
+    resolve() { /* intentionally ignored */ },
   };
   engine.finishCaptureCatchup(task);
   assert.equal(state.warming, true);
@@ -457,9 +457,9 @@ test("late turn-stopping cleanup does not clear a newer maintenance owner", asyn
   engine.stateFor = () => state;
   engine.liveConfig = {};
   engine.pendingCuts = new Set();
-  engine.flushPendingCaptures = async () => {};
+  engine.flushPendingCaptures = async () => { /* intentionally ignored */ };
   engine.scheduleCaptureCatchup = () => ({ finished: false, promise: catchup });
-  engine.finishTurn = async () => {};
+  engine.finishTurn = async () => { /* intentionally ignored */ };
   const oldRun = engine.runTurnStoppingMaintenance(agent, new AbortController().signal);
   await setImmediate();
   const newOwner = {};
@@ -496,8 +496,8 @@ test("turn-stopping forwards a late abort and does not hold the caller", async (
   engine.stateFor = () => state;
   engine.liveConfig = {};
   engine.pendingCuts = new Set();
-  engine.flushPendingCaptures = async () => {};
-  engine.captureNew = () => {};
+  engine.flushPendingCaptures = async () => { /* intentionally ignored */ };
+  engine.captureNew = () => { /* ignored */ };
   engine.scheduleCaptureCatchup = () => ({ finished: false, promise: catchup });
   engine.finishTurn = async () => { throw new Error("finishTurn must not run after abort"); };
   const controller = new AbortController();
@@ -525,14 +525,14 @@ test("pre-step timeout keeps the running maintenance fenced", async () => {
     warming: true,
     pendingMaintenance: true,
     maintenanceAbort: new AbortController(),
-    maintenanceJob: new Promise(() => {}),
+    maintenanceJob: new Promise(() => { /* ignored */ }),
   };
   const agent = { session: { id: state.key } };
   engine.stateFor = () => state;
   engine.pendingCatchups = new Map();
   engine.prestepWaitTimeoutMs = 5;
-  engine.recordDecision = () => {};
-  engine.ctx = { logger: { warn() {} } };
+  engine.recordDecision = () => { /* ignored */ };
+  engine.ctx = { logger: { warn() { /* intentionally ignored */ } } };
   await engine.waitForMaintenance(agent);
   assert.equal(state.warming, true);
   assert.equal(state.pendingMaintenance, true);
@@ -564,7 +564,7 @@ test("catch-up retry defers behind an active turn-stopping owner", () => {
     retryRequested: false,
     maintenanceRequested: false,
     promise: Promise.resolve(),
-    resolve() {},
+    resolve() { /* intentionally ignored */ },
   };
   engine.finishCaptureCatchup(task);
   assert.equal(scheduled, 0);
@@ -594,7 +594,7 @@ test("owner keeps the barrier when catch-up temporarily lacks a completed bounda
     retryRequested: false,
     maintenanceRequested: false,
     promise: Promise.resolve(),
-    resolve() {},
+    resolve() { /* intentionally ignored */ },
   };
   engine.finishCaptureCatchup(task);
   assert.equal(state.warming, true);
@@ -623,8 +623,8 @@ test("turn/end does not run a second maintenance pass after turn-stopping handle
   engine.stateFor = () => state;
   engine.liveConfig = {};
   engine.pendingCuts = new Set();
-  engine.flushPendingCaptures = async () => {};
-  engine.captureNew = () => {};
+  engine.flushPendingCaptures = async () => { /* intentionally ignored */ };
+  engine.captureNew = () => { /* ignored */ };
   engine.scheduleCaptureCatchup = () => ({ finished: true, progressed: false, retryRequested: false });
   let finishes = 0;
   engine.finishTurn = async () => { finishes += 1; return true; };
@@ -661,8 +661,8 @@ test("turn/end arriving after turn-stopping is deduplicated by the active turn/s
   engine.stateFor = () => state;
   engine.liveConfig = {};
   engine.pendingCuts = new Set();
-  engine.flushPendingCaptures = async () => {};
-  engine.captureNew = () => {};
+  engine.flushPendingCaptures = async () => { /* intentionally ignored */ };
+  engine.captureNew = () => { /* ignored */ };
   engine.scheduleCaptureCatchup = () => ({ finished: true, progressed: false, retryRequested: false });
   let finishes = 0;
   engine.finishTurn = async () => { finishes += 1; return true; };
@@ -696,8 +696,8 @@ test("a newer turn/start does not make an older delayed turn/end run twice", asy
   engine.stateFor = () => state;
   engine.liveConfig = {};
   engine.pendingCuts = new Set();
-  engine.flushPendingCaptures = async () => {};
-  engine.captureNew = () => {};
+  engine.flushPendingCaptures = async () => { /* intentionally ignored */ };
+  engine.captureNew = () => { /* ignored */ };
   engine.scheduleCaptureCatchup = () => ({ finished: true, progressed: false, retryRequested: false });
   let finishes = 0;
   engine.finishTurn = async () => { finishes += 1; return true; };
@@ -753,7 +753,7 @@ test("agent/created seeds the live agent before the first turn/end", async (t) =
   const agent = f.agent();
   engine.stateFor(agent);
   engine.scheduleCaptureCatchup = () => ({ finished: true, progressed: false, retryRequested: false });
-  engine.flushPendingCaptures = async () => {};
+  engine.flushPendingCaptures = async () => { /* intentionally ignored */ };
   let measured = 60000;
   const cuts = [];
   ctx.tokenMeter.measure = () => ({ nodes: f.measure().nodes, totalTokens: measured, totalHeuristicTokens: measured });
@@ -779,7 +779,7 @@ test("max-tokens turn/end is a cuttable DSH boundary", async (t) => {
   const agent = f.agent();
   engine.stateFor(agent);
   engine.scheduleCaptureCatchup = () => ({ finished: true, progressed: false, retryRequested: false });
-  engine.flushPendingCaptures = async () => {};
+  engine.flushPendingCaptures = async () => { /* intentionally ignored */ };
   let measured = 60000;
   const cuts = [];
   ctx.tokenMeter.measure = () => ({ nodes: f.measure().nodes, totalTokens: measured, totalHeuristicTokens: measured });
@@ -804,7 +804,7 @@ test("native DSH max-tokens reason also triggers the turn/end bridge", async (t)
   const agent = f.agent();
   engine.stateFor(agent);
   engine.scheduleCaptureCatchup = () => ({ finished: true, progressed: false, retryRequested: false });
-  engine.flushPendingCaptures = async () => {};
+  engine.flushPendingCaptures = async () => { /* intentionally ignored */ };
   let measured = 60000;
   const cuts = [];
   ctx.tokenMeter.measure = () => ({ nodes: f.measure().nodes, totalTokens: measured, totalHeuristicTokens: measured });
@@ -829,7 +829,7 @@ test("a newer turn/start does not erase an already-published max-tokens boundary
   const agent = f.agent();
   engine.stateFor(agent);
   engine.scheduleCaptureCatchup = () => ({ finished: true, progressed: false, retryRequested: false });
-  engine.flushPendingCaptures = async () => {};
+  engine.flushPendingCaptures = async () => { /* intentionally ignored */ };
   const cuts = [];
   let measured = 60000;
   ctx.tokenMeter.measure = () => ({ nodes: f.measure().nodes, totalTokens: measured, totalHeuristicTokens: measured });
@@ -858,7 +858,7 @@ test("disposed lifecycle cancellation does not abort an already-started cut", as
     return result;
   };
   engine.scheduleCaptureCatchup = () => ({ finished: true, progressed: false, retryRequested: false });
-  engine.flushPendingCaptures = async () => {};
+  engine.flushPendingCaptures = async () => { /* intentionally ignored */ };
   ctx.tokenMeter.measure = () => ({ nodes: f.measure().nodes, totalTokens: 60000, totalHeuristicTokens: 60000 });
   const cuts = [];
   engine.commitSelectedSpan = async (_agent, chunk, signal) => {

@@ -97,8 +97,8 @@ function commitRootStockCompaction(replacement) {
     // Cordis disposal is async. The replacement has already registered, so
     // the old root fiber can now drain its effects without blocking startup.
     const pending = replacement.fiber?.dispose?.();
-    pending?.catch?.(() => {});
-  } catch {}
+    pending?.catch?.(() => { /* ignored */ });
+  } catch { /* intentionally ignored */ }
   return true;
 }
 

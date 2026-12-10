@@ -186,7 +186,7 @@ async function importCatalogFromPackage(root) {
     try {
       const normalized = normalizeCatalogModule(await import(pathToFileURL(candidate).href));
       if (normalized.length) return normalized;
-    } catch {}
+    } catch { /* intentionally ignored */ }
   }
   return [];
 }
@@ -202,7 +202,7 @@ function normalizeCatalogModule(loaded) {
         id: model?.id || "",
         baseURL: model?.baseUrl || model?.baseURL || "",
       })).filter((model) => model.id && model.baseURL);
-    } catch {}
+    } catch { /* intentionally ignored */ }
     return {
       id: entry?.id || "",
       baseURL: entry?.baseUrl || entry?.baseURL || "",
@@ -214,15 +214,15 @@ function normalizeCatalogModule(loaded) {
 async function loadPiAiCatalog() {
   try {
     return normalizeCatalogModule(await import(PI_AI_CATALOG));
-  } catch {}
+  } catch { /* intentionally ignored */ }
   try {
     const resolved = typeof import.meta.resolve === "function" ? import.meta.resolve(PI_AI_CATALOG) : null;
     if (resolved) return normalizeCatalogModule(await import(resolved));
-  } catch {}
+  } catch { /* intentionally ignored */ }
   const anchors = [import.meta.url];
   for (const filename of [process.argv[1], process.execPath, desktopRuntimeManifest()]) {
     if (!filename) continue;
-    try { anchors.push(pathToFileURL(filename).href); } catch {}
+    try { anchors.push(pathToFileURL(filename).href); } catch { /* intentionally ignored */ }
   }
   for (const anchor of anchors) {
     for (const root of catalogPackageRoots(anchor)) {
@@ -233,7 +233,7 @@ async function loadPiAiCatalog() {
       const loaded = createRequire(anchor)(PI_AI_CATALOG);
       const normalized = normalizeCatalogModule(loaded);
       if (normalized.length) return normalized;
-    } catch {}
+    } catch { /* intentionally ignored */ }
   }
   return [];
 }
@@ -419,7 +419,7 @@ function shadowWorkerFor(root) {
       removeEntry();
       worker.terminate()
         .then(() => recoverTimedOutShadowWorker(entry.root, entry.ownerToken))
-        .catch(() => {});
+        .catch(() => { /* ignored */ });
     }, SHADOW_WORKER_IDLE_MS);
     entry.idleTimer.unref?.();
     worker.unref?.();
@@ -445,14 +445,14 @@ function shadowWorkerFor(root) {
     removeEntry();
     worker.terminate()
       .then(() => recoverTimedOutShadowWorker(entry.root, entry.ownerToken))
-      .catch(() => {});
+      .catch(() => { /* ignored */ });
   };
   worker.on("message", (message) => {
     const task = entry.pending.get(message?.id);
     const needsReclaimAck = Boolean(message?.ok && message?.result?.reason === "retry-main-thread-reclaim");
     if (!task) {
       if (needsReclaimAck) {
-        try { entry.worker.postMessage({ type: "reclaim-done" }); } catch {}
+        try { entry.worker.postMessage({ type: "reclaim-done" }); } catch { /* intentionally ignored */ }
       }
       return;
     }
@@ -469,7 +469,7 @@ function shadowWorkerFor(root) {
       if (task.timedOut) {
         // Caller already rejected on timeout; never start a late main-thread
         // reclaim/save, just release the worker's reclaimGate and slot.
-        try { entry.worker.postMessage({ type: "reclaim-done" }); } catch {}
+        try { entry.worker.postMessage({ type: "reclaim-done" }); } catch { /* intentionally ignored */ }
         releaseShadowSlot(entry, task);
         scheduleIdleExit();
         return;
@@ -480,7 +480,7 @@ function shadowWorkerFor(root) {
       } catch (error) {
         task.reject(error);
       } finally {
-        try { entry.worker.postMessage({ type: "reclaim-done" }); } catch {}
+        try { entry.worker.postMessage({ type: "reclaim-done" }); } catch { /* intentionally ignored */ }
         releaseShadowSlot(entry, task);
         scheduleIdleExit();
       }
@@ -582,7 +582,7 @@ function dispatchShadowTask(entry, payload, task) {
         entry.removeEntry?.();
         entry.worker.terminate()
           .then(() => recoverTimedOutShadowWorker(entry.root, entry.ownerToken))
-          .catch(() => {});
+          .catch(() => { /* ignored */ });
       }, SHADOW_WORKER_RECOVERY_MS);
       entry.recoveryTimer.unref?.();
     }
@@ -667,7 +667,7 @@ function retireShadowWorkerEntry(entry) {
     entry.removeEntry?.();
     entry.worker.terminate()
       .then(() => recoverTimedOutShadowWorker(entry.root, entry.ownerToken))
-      .catch(() => {});
+      .catch(() => { /* ignored */ });
   })();
 }
 
@@ -701,28 +701,6 @@ function runShadowWorker(payload, onMainThreadReclaim = null) {
   });
   task.promise = promise;
   return promise;
-}
-
-function failShadowWorker(entry, error) {
-  if (!entry || entry.retired) return;
-  entry.retired = true;
-  if (entry.idleTimer) {
-    clearTimeout(entry.idleTimer);
-    entry.idleTimer = null;
-  }
-  for (const { reject, timer } of entry.pending.values()) {
-    if (timer) clearTimeout(timer);
-    reject(error);
-  }
-  entry.pending.clear();
-  resetShadowWindow(entry);
-  failShadowWaiters(entry, error);
-  for (const [key, value] of shadowWorkers) {
-    if (value === entry) shadowWorkers.delete(key);
-  }
-  entry.worker.terminate()
-    .then(() => recoverTimedOutShadowWorker(entry.root, entry.ownerToken))
-    .catch(() => {});
 }
 
 function recoveryRetryable(record, dir, toolCallId) {
@@ -3122,7 +3100,7 @@ export default class SpineCompactionEngine extends BasicCompactionEngine {
         if (started && !ended) {
           try {
             session.append("compaction/end", replaced ? lifecycle : { ...lifecycle, error: message });
-          } catch {}
+          } catch { /* intentionally ignored */ }
         }
         if (!replaced) throw error;
         this.ctx.logger?.warn?.(`spine compaction persistence unknown after replacement: ${message}`);
@@ -3161,7 +3139,7 @@ export default class SpineCompactionEngine extends BasicCompactionEngine {
         state.lastPrefix = "";
       }
       state.lastPrefixTokens = this.ctx.tokenMeter.measure(agent.session).totalTokens;
-    } catch {}
+    } catch { /* intentionally ignored */ }
   }
 
   async compactIfNeeded(agent, trigger, signal) {
@@ -3203,7 +3181,7 @@ export default class SpineCompactionEngine extends BasicCompactionEngine {
             reason: "pressure-summary-backoff",
             retryAfterMs: PRESSURE_SUMMARY_RETRY_MS,
           });
-        } catch {}
+        } catch { /* intentionally ignored */ }
       }
       if (error instanceof Error && error.constructor.name === "TargetPressureConfigError" &&
           state.reportedPressureConfigError !== error.message) {
@@ -3217,7 +3195,7 @@ export default class SpineCompactionEngine extends BasicCompactionEngine {
             detail: error.message,
           });
           if (recorded) state.reportedPressureConfigError = error.message;
-        } catch {}
+        } catch { /* intentionally ignored */ }
       }
       throw error;
     } finally {
@@ -3280,7 +3258,7 @@ export default class SpineCompactionEngine extends BasicCompactionEngine {
       try {
         const hit = node?.get?.(name);
         if (hit) return hit;
-      } catch {}
+      } catch { /* intentionally ignored */ }
     }
     return undefined;
   }
@@ -3336,7 +3314,7 @@ export default class SpineCompactionEngine extends BasicCompactionEngine {
       const profile = this.hostService("profileContext");
       if (profile?.patchPath) candidates.push(profile.patchPath);
       if (profile?.dir) candidates.push(join(profile.dir, "cordis.patch.yml"));
-    } catch {}
+    } catch { /* intentionally ignored */ }
     const home = process.env.DSH_HOME;
     const flag = process.argv.indexOf("--profile");
     const name = flag >= 0 ? process.argv[flag + 1] : process.env.DSH_PROFILE;
@@ -3344,7 +3322,7 @@ export default class SpineCompactionEngine extends BasicCompactionEngine {
     for (const path of candidates) {
       try {
         if (path && existsSync(path)) return readFileSync(path, "utf8");
-      } catch {}
+      } catch { /* intentionally ignored */ }
     }
     return "";
   }
@@ -3942,10 +3920,7 @@ export default class SpineCompactionEngine extends BasicCompactionEngine {
               record = this.captureOne(session, event);
             }
             this.noteCaptureResult(session, event, record);
-            if (record?.unrecoverable) {
-              // Advance beyond an already-pruned result so later events can be
-              // captured on the same catch-up pass.
-            } else if (record?.retryable && retry === null) retry = seq;
+            if (record?.unrecoverable) { /* intentionally ignored */ } else if (record?.retryable && retry === null) retry = seq;
             else if (record?.ok === false && !record.retryable && blocked === null) blocked = seq;
           } else {
             let conflict = null;
@@ -4043,8 +4018,8 @@ export default class SpineCompactionEngine extends BasicCompactionEngine {
       noteShadowWarning(this.ctx?.logger, error);
     } finally {
       if (tmp && fd !== undefined && !tmpIdentity) tmpIdentity = shadowFileIdentity(tmp, fd);
-      if (fd !== undefined) { try { closeSync(fd); } catch {} }
-      if (tmp && tmpIdentity && shadowFileIdentity(tmp) === tmpIdentity) { try { unlinkSync(tmp); } catch {} }
+      if (fd !== undefined) { try { closeSync(fd); } catch { /* intentionally ignored */ } }
+      if (tmp && tmpIdentity && shadowFileIdentity(tmp) === tmpIdentity) { try { unlinkSync(tmp); } catch { /* intentionally ignored */ } }
     }
   }
 
@@ -4450,7 +4425,6 @@ export default class SpineCompactionEngine extends BasicCompactionEngine {
 
   captureSession(session) {
     if (this.standDown?.()) return new Set();
-    const key = session?.id || DEFAULT_KEY;
     const events = session?.snapshotEvents?.() || [];
     const fingerprint = this.captureRecoveryFingerprint(session, events);
     const bucket = this.sessionBucket(session);
@@ -4601,7 +4575,7 @@ export default class SpineCompactionEngine extends BasicCompactionEngine {
       if (task) {
         task.finished = true;
         task.scheduled = false;
-        try { task.resolve?.(); } catch {}
+        try { task.resolve?.(); } catch { /* intentionally ignored */ }
       }
     }
     for (const state of this.sessionState.values()) {

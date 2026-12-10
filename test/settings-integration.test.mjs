@@ -69,8 +69,8 @@ function host(t) {
   const warnings = [];
   let modelCalls = 0;
   const forbiddenModelCall = () => { modelCalls++; throw new Error("network/model calls are forbidden"); };
-  ctx.logger = { info() {}, debug() {}, warn: (message) => warnings.push(message), error: (error) => warnings.push(String(error)) };
-  ctx.provide("sessions", { flush: async () => {}, prune() {} });
+  ctx.logger = { info() { /* intentionally ignored */ }, debug() { /* intentionally ignored */ }, warn: (message) => warnings.push(message), error: (error) => warnings.push(String(error)) };
+  ctx.provide("sessions", { flush: async () => { /* intentionally ignored */ }, prune() { /* intentionally ignored */ } });
   ctx.provide("tokenMeter", {
     measure: (session) => fixtures.get(session).measure(),
     estimateMessage: () => 200,
@@ -357,7 +357,7 @@ for (const legacyFirst of [true, false]) {
     const inherited = h.preset();
     assert.equal(inherited.name, "dsh-live-compact");
     assert.equal(inherited.config.minTokens, 25000);
-    const nestedParent = await h.ctx.plugin(function presetGroup() {});
+    const nestedParent = await h.ctx.plugin(function presetGroup() { /* intentionally ignored */ });
     const loadNested = async () => {
       const fiber = await nestedParent.ctx.isolate("compaction").plugin(Entry, {
         auto: false, takeoverPresets: true, minTokens: 5000,
@@ -420,7 +420,7 @@ test("real Context root supersedes a nested entry loaded after the compatibility
   const listenerCount = () => h.ctx.events._hooks["internal/config"]?.length ?? 0;
   const listenerBaseline = listenerCount();
   const legacy = await h.ctx.plugin(Gate, { minTokens: 12000 });
-  const group = await h.ctx.plugin(function presetGroup() {});
+  const group = await h.ctx.plugin(function presetGroup() { /* intentionally ignored */ });
   const nested = await group.ctx.isolate("compaction").plugin(Entry, { auto: false, minTokens: 5000 });
   assert.equal(nested.state, 2, String(nested._error));
   const root = await h.ctx.isolate("compaction").plugin(Entry, {

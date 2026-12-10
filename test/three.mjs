@@ -207,7 +207,7 @@ assert.equal(rawExcerptText(onlyMarker, null).text, onlyMarker);
 const markedUser = "必须保留 [... tool result middle pruned ...]";
 assert.equal(buildCard(markedUser, "", [{ role: "user", text: markedUser }]).text.includes(markedUser), true);
 assert.equal(verifiedIds([{ toolCallId: "bad", ok: false }]).size, 0);
-assert.throws(() => runPruneAfterCapture(["bad"], verifiedIds([{ toolCallId: "bad", ok: false }]), () => {}), /raw backup missing/);
+assert.throws(() => runPruneAfterCapture(["bad"], verifiedIds([{ toolCallId: "bad", ok: false }]), () => { /* ignored */ }), /raw backup missing/);
 let partialWrites = 0;
 assert.throws(() => runPruneAfterCapture(["good", "bad"], new Set(["good"]), () => {
   partialWrites += 1;

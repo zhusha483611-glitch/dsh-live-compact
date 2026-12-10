@@ -107,7 +107,7 @@ function commitRootStockCompaction(replacement) {
     // synchronous notification as intentional without changing its config.
     if (options) options.disabled = true;
     replacement.retirement = Promise.resolve(replacement.fiber?.dispose?.());
-    replacement.retirement.catch(() => {});
+    replacement.retirement.catch(() => { /* ignored */ });
     replacement.committed = true;
   } finally {
     if (disabled) Object.defineProperty(options, "disabled", disabled);
@@ -199,7 +199,7 @@ function restoreStockOnUnload(ctx, replacement) {
 function visibleTakeover(ctx, reason) {
   const line = `spine: ${MARK}。${reason}`;
   console.error(line);
-  try { contextProperty(ctx, "logger")?.warn?.(line); } catch {}
+  try { contextProperty(ctx, "logger")?.warn?.(line); } catch { /* intentionally ignored */ }
 }
 
 const MARK = "本会话未接管";
@@ -235,10 +235,10 @@ export default class LiveCompactEntry {
       // Loader mounts siblings in parallel. Wait for the configured stock
       // entry to finish publishing before choosing the owner to replace.
       return { [CORDIS_INIT]: async () => {
-        try { await stock._initTask; } catch {} // The loader reports import failures.
+        try { await stock._initTask; } catch { /* intentionally ignored */ } // The loader reports import failures.
         if (!isCurrent() || configuredRootStock(ctx) !== stock) return;
         if (sameCompactionRealm(ctx, stock)) {
-          try { await stock.fiber?.await?.(); } catch {} // The loader reports activation failures.
+          try { await stock.fiber?.await?.(); } catch { /* intentionally ignored */ } // The loader reports activation failures.
         }
         if (!isCurrent() || configuredRootStock(ctx) !== stock) return;
         const engine = this.activate(ctx, config, isCurrent);

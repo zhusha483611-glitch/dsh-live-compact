@@ -50,7 +50,7 @@ for (const wn of h.warnings.slice(0, 12)) console.log("  -", typeof wn === "stri
 try {
   for (const d of readdirSync(join(here, ".tmp"))) {
     const full = join(here, ".tmp", d);
-    let names = []; try { names = readdirSync(full); } catch {}
+    let names = []; try { names = readdirSync(full); } catch { /* intentionally ignored */ }
     console.log("tmpdir:", d, "->", names.slice(0, 8).join(" | "));
   }
 } catch (e) { console.log("tmpdir fail:", e.message); }

@@ -83,10 +83,10 @@ export function makeRuntime({ src, liveSessions = false } = {}) {
   h.engine = (config = {}, engineKind = "local", Engine = src.Spine) => {
     const ctx = new Context();
     contexts.push(ctx);
-    ctx.logger = { info: (line) => h.infos.push(line), debug() {}, warn: (line) => h.warnings.push(line) };
+    ctx.logger = { info: (line) => h.infos.push(line), debug() { /* intentionally ignored */ }, warn: (line) => h.warnings.push(line) };
     if (liveSessions) new SessionStore(ctx);
     else ctx.sessions = {};
-    ctx.sessions.flush = async () => {};
+    ctx.sessions.flush = async () => { /* intentionally ignored */ };
     ctx.tokenMeter = { measure: (session) => fixtures.get(session).measure(), estimateMessage: () => 200 };
     ctx.llm = new Proxy({}, { get: () => () => { h.modelCalls++; throw new Error("model calls forbidden"); } });
     ctx.provide("toolResultPruner", { pruneSession() { h.pruneCalls++; } });

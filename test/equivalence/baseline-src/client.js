@@ -30,7 +30,7 @@ window.__ModuleLoader__.load({
             if (Array.isArray(value) && value.every((id) => typeof id === "string" && id.length > 0)) {
               return { kind: "set", value };
             }
-          } catch {}
+          } catch { /* intentionally ignored */ }
         }
         return { kind: "set", value: raw };
       },

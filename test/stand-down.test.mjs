@@ -36,8 +36,8 @@ test("preset gate leaves the stock engine untouched while a peer is active", () 
   const listeners = [];
   const { ctx, warnings } = runtimeContext(runtimes);
   ctx.fiber = {};
-  ctx.effect = () => () => {};
-  ctx.on = (name, listener) => { assert.equal(name, "internal/config"); listeners.push(listener); return () => {}; };
+  ctx.effect = () => () => { /* ignored */ };
+  ctx.on = (name, listener) => { assert.equal(name, "internal/config"); listeners.push(listener); return () => { /* ignored */ }; };
   installPresetGate(ctx);
   const original = { id: "standard", plugins: [{ name: STOCK_ENGINE }] };
   const rewritten = listeners[0]({ entry: { options: { id: "standard" } } }, () => original);
@@ -57,8 +57,8 @@ test("live engine performs one large local cut alone and becomes a no-op with an
     else process.env.SPINE_SHADOW_DIR = previousShadow;
     rmSync(shadowDir, { recursive: true, force: true });
   });
-  root.logger = { info() {}, debug() {}, warn() {} };
-  root.sessions = { flush: async () => {} };
+  root.logger = { info() { /* intentionally ignored */ }, debug() { /* intentionally ignored */ }, warn() { /* intentionally ignored */ } };
+  root.sessions = { flush: async () => { /* intentionally ignored */ } };
   root.tokenMeter = {
     measure: (session) => ({ totalTokens: session.surface.nodes.length * 7000, nodes: session.surface.nodes.map((seq) => ({ seq, tokens: 7000 })) }),
     estimateMessage: () => 20,
@@ -77,7 +77,7 @@ test("live engine performs one large local cut alone and becomes a no-op with an
   await engine.finishTurn(agent);
   assert.ok(session.snapshotEvents().length >= before);
 
-  const peer = root.plugin({ name: "bili-native", apply() {} });
+  const peer = root.plugin({ name: "bili-native", apply() { /* intentionally ignored */ } });
   await peer.await();
   const frozen = JSON.stringify(session.snapshotEvents());
   await engine.finishTurn(agent);

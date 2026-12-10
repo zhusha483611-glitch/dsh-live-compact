@@ -96,16 +96,6 @@ export function lastSourceKindSeq(session, kind) {
 }
 
 /**
- * 官方压缩卡片的年龄（毫秒）。
- * @param {object} session 宿主会话
- * @param {number} [now] 当前时间，便于测试注入
- * @returns {number} 毫秒；没有官方卡片返回 `Infinity`
- */
-export function officialCompactionAgeMs(session, now = Date.now()) {
-  return lastSourceKindAgeMs(session, OFFICIAL_COMPACTION_KIND, now);
-}
-
-/**
  * 是否处在冷却期——是则调用方本轮应当跳过动作。
  *
  * @param {object} session 宿主会话

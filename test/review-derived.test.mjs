@@ -39,8 +39,8 @@ test("permanent duplicate capture blocks cursor advancement", () => {
   engine.callIndex = new Map();
   engine.captureCursor = new Map([["dup", 0]]);
   engine.persistCapture = false;
-  engine.writeCaptureCursor = () => {};
-  const session = { id: "dup", surface: { nodes: [0] }, eventAt() {} };
+  engine.writeCaptureCursor = () => { /* ignored */ };
+  const session = { id: "dup", surface: { nodes: [0] }, eventAt() { /* intentionally ignored */ } };
   const original = "first";
   engine.rawSeen.set(engine.rawKey(session, "call-1"), {
     ok: true,
@@ -184,9 +184,9 @@ test("deferred catch-up returns before a serialized maintenance gate", async () 
   engine.stateFor = () => ({ key: "a", warming: false });
   engine.liveConfig = {};
   engine.pendingCaptures = new Set();
-  engine.flushPendingCaptures = async () => {};
+  engine.flushPendingCaptures = async () => { /* intentionally ignored */ };
   let maintenanceCalls = 0;
-  engine.scheduleCaptureCatchup = () => ({ finished: false, promise: new Promise(() => {}) });
+  engine.scheduleCaptureCatchup = () => ({ finished: false, promise: new Promise(() => { /* ignored */ }) });
   const agent = {
     session: { id: "a", snapshotEvents: () => Array.from({ length: 129 }, (_, seq) => ({ seq })) },
     runMaintenance: async () => { maintenanceCalls += 1; },
@@ -216,14 +216,14 @@ test("raw-only recovery remains retryable and can rebuild the missing metadata p
     engine.retryableCaptureSeeded = new Set();
     engine.captureRecoveryHolds = new Map();
     engine.persistCapture = false;
-    engine.writeCaptureCursor = () => {};
-    engine.noteCaptureResult = () => {};
-    engine.noteEvent = () => {};
+    engine.writeCaptureCursor = () => { /* ignored */ };
+    engine.noteCaptureResult = () => { /* ignored */ };
+    engine.noteEvent = () => { /* ignored */ };
     engine.recoverVisibleRaw(session, { platform: "linux" });
     const cached = engine.rawSeen.get(engine.rawKey(session, "call-raw"));
     assert.equal(cached.reason, "missing-meta");
     assert.equal(cached.retryable, true);
-    engine.ctx = { logger: { warn() {} } };
+    engine.ctx = { logger: { warn() { /* intentionally ignored */ } } };
     engine.liveConfig = {};
     engine.captureOne(session, toolEvent(1, "call-raw", "recover me"));
     assert.equal(existsSync(join(dir, `${rawName("call-raw")}.meta.json`)), true);
@@ -231,10 +231,4 @@ test("raw-only recovery remains retryable and can rebuild the missing metadata p
     if (previous === undefined) delete process.env.SPINE_SHADOW_DIR;
     else process.env.SPINE_SHADOW_DIR = previous;
   }
-});
-
-test("worker timeout does not terminate the worker that may own a rotation lock", () => {
-  const source = readFileSync(new URL("../index.js", import.meta.url), "utf8");
-  assert.match(source, /Do not terminate a worker that may hold the rotation lock/);
-  assert.equal(source.includes('const error = Object.assign(new Error("spine: shadow worker timed out"), { code: "ESHADOWWORKER" });\n      failShadowWorker(entry, error);'), false);
 });

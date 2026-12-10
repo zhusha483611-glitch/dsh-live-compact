@@ -125,66 +125,9 @@ export function planText(text) {
   return { covered, uncovered: uncovered.join("\n"), codeLines };
 }
 
-function collectText(node, bits) {
-  if (!node) return;
-  if (typeof node === "string") {
-    bits.push(node);
-    return;
-  }
-  if (Array.isArray(node)) {
-    for (const item of node) collectText(item, bits);
-    return;
-  }
-  if (typeof node === "object") {
-    if (node.type === "reasoning" || node.type === "thinking") return;
-    if (typeof node.text === "string" && (node.type === undefined || TEXTUAL.has(node.type))) bits.push(node.text);
-    if (node.content) collectText(node.content, bits);
-    if (node.message) collectText(node.message, bits);
-  }
-}
-
-export function planTree(messages) {
-  return planMessages((messages || []).map((message) => {
-    const bits = [];
-    collectText(message, bits);
-    return {
-      role: message?.role || message?.message?.role || "assistant",
-      content: bits.join("\n"),
-    };
-  }));
-}
-
-function attributedLines(text, spans) {
-  const sources = spans?.length
-    ? spans.map((span) => ({ id: span.id, role: sourceRole(span.role), text: String(span.text || "") }))
-    : [{ role: "other", text: String(text || "") }];
-  const names = repeatedNames(sources.map((source) => source.text).join("\n"));
-  const items = [];
-  const seen = new Set();
-  for (const source of sources) {
-    for (const raw of source.text.split("\n")) {
-      const line = raw.trim();
-      if (!line || HARNESS.test(line)) continue;
-      const named = [...names].filter((name) => line.includes(name));
-      if (line.length > 400) {
-        for (const name of named) {
-          const key = source.id === undefined ? name : `${source.id}\0${name}`;
-          if (seen.has(key)) continue;
-          seen.add(key);
-          items.push({ sourceId: source.id, role: source.role, line: name });
-        }
-        continue;
-      }
-      const key = source.id === undefined ? line : `${source.id}\0${line}`;
-      if (seen.has(key)) continue;
-      if (named.length > 0 || OBLIGATION.test(line) || ERROR_LINE.test(line) || IDENT_VERB.test(line) || PATH.test(line) || (source.role === "user" && hasProtectedToolFact(line))) {
-        seen.add(key);
-        items.push({ sourceId: source.id, role: source.role, line });
-      }
-    }
-  }
-  return items;
-}
+const SMALL_TOOL_LINES = 12;
+const SMALL_TOOL_CHARS = 512;
+const TOOL_BUDGET = 2400;
 
 function sourceForLine(line, spans) {
   for (const span of spans || []) {
@@ -193,20 +136,6 @@ function sourceForLine(line, spans) {
     }
   }
   return { role: "other" };
-}
-
-export function hardItems(text, spans = null) {
-  return attributedLines(text, spans).map((item) => item.line);
-}
-
-const SMALL_TOOL_LINES = 12;
-const SMALL_TOOL_CHARS = 512;
-const TOOL_CALLS = 4;
-const TOOL_BUDGET = 2400;
-
-function isSmallTool(span) {
-  const text = String(span?.text || "").replace(/\n+$/, "");
-  return text.split("\n").length <= SMALL_TOOL_LINES && text.length <= SMALL_TOOL_CHARS;
 }
 
 function bodySpans(spans) {
@@ -227,15 +156,6 @@ function shorten(line) {
   return line.length > 240 ? `${line.slice(0, 240)} …` : line;
 }
 
-export function errorKeptLines(text) {
-  const useful = usefulLines(text);
-  const picked = [];
-  for (const line of [...useful.slice(0, 1), ...useful.slice(-2)]) {
-    if (!picked.includes(line)) picked.push(line);
-  }
-  return picked;
-}
-
 function failureBody(text) {
   const raw = String(text || "").trim();
   if (raw.startsWith("{")) {
@@ -252,7 +172,7 @@ function failureBody(text) {
       }
       const body = streams.join("\n");
       if (body.trim()) return body;
-    } catch {}
+    } catch { /* intentionally ignored */ }
   }
   return raw;
 }
@@ -284,7 +204,7 @@ function boundaryFailure(raw) {
     try {
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === "object" && typeof parsed.exitCode === "number") return parsed.exitCode !== 0;
-    } catch {}
+    } catch { /* intentionally ignored */ }
   }
   return false;
 }
@@ -306,7 +226,7 @@ export function exitCodeOf(text) {
     try {
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === "object" && typeof parsed.exitCode === "number") return parsed.exitCode;
-    } catch {}
+    } catch { /* intentionally ignored */ }
   }
   return null;
 }
@@ -623,7 +543,7 @@ function recordOf(value) {
     try {
       const got = value.get();
       if (got && typeof got === "object" && !Array.isArray(got)) return got;
-    } catch {}
+    } catch { /* intentionally ignored */ }
   }
   return Array.isArray(value) ? null : value;
 }

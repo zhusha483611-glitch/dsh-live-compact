@@ -849,7 +849,7 @@ for (const bad of [NaN, Infinity, -1, "throw"]) {
 test("clock failure at calibration completion does not publish a lifetime", (t) => {
   const f = fixture(t);
   configure(t, f);
-  let values = [0, NaN];
+  const values = [0, NaN];
   f.io.now = () => values.length ? values.shift() : 1000;
   rotation(f);
   assert.equal(rotation(f).estimated, undefined);
@@ -1711,5 +1711,5 @@ test("explicit root rejects files outside its counted scope and does not charge 
   const recalibrated = rotation(f);
   assert.equal(recalibrated.estimated, undefined);
   assert.equal(recalibrated.used, 0);
-  assert.throws(() => withShadowRoot(f.dir, () => withShadowRoot(other.dir, () => {})), (error) => error.code === "ESHADOWBUSY");
+  assert.throws(() => withShadowRoot(f.dir, () => withShadowRoot(other.dir, () => { /* ignored */ })), (error) => error.code === "ESHADOWBUSY");
 });

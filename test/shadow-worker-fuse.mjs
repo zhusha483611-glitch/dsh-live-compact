@@ -76,7 +76,7 @@ try {
   };
   syncBuiltinESMExports();
   const { default: Engine } = await import("../index.js");
-  const host = { ctx: { logger: { warn() {}, info() {} } }, warnShadowFull() {}, warnShadowOversize() {} };
+  const host = { ctx: { logger: { warn() { /* intentionally ignored */ }, info() { /* intentionally ignored */ } } }, warnShadowFull() { /* intentionally ignored */ }, warnShadowOversize() { /* intentionally ignored */ } };
   const save = (access) => Engine.prototype.saveShadowAsync.call(
     host, [{ role: "user", content: "fuse must refuse this backup" }], true,
     join(root, "session", "cut-fused-aaaaaaaa.txt"), "session", [], access,

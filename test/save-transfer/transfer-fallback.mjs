@@ -26,9 +26,9 @@ Worker.prototype.postMessage = function patchedPostMessage(message, transferList
 };
 
 const host = () => ({
-  ctx: { logger: { info() {}, warn() {} } },
-  warnShadowFull() {},
-  warnShadowOversize() {},
+  ctx: { logger: { info() { /* intentionally ignored */ }, warn() { /* intentionally ignored */ } } },
+  warnShadowFull() { /* intentionally ignored */ },
+  warnShadowOversize() { /* intentionally ignored */ },
 });
 const body = "transfer-fallback-marker 回退路径\n".repeat(20000);
 const previous = new Map([

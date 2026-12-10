@@ -28,11 +28,7 @@ export function activeCompactionPeers(ctx) {
       const active = [...(runtime?.fibers || [])].some((fiber) => COMPETING_FIBER_STATES.has(fiber?.state));
       if (active && !peers.includes(name)) peers.push(name);
     }
-  } catch {
-    // Cordis 4.1 always exposes an iterable registry. If an older/partial host
-    // cannot enumerate it, preserve the single-plugin path and do not guess a
-    // competing package from installation state.
-  }
+  } catch { /* intentionally ignored */ }
   return peers;
 }
 
@@ -101,8 +97,8 @@ function outerPresetIds(fiber) {
   const push = (value) => {
     if (value && (typeof value === "object" || typeof value === "function") && !seen.has(value)) queue.push(value);
   };
-  try { push(fiber?.parent); } catch {}
-  try { push(fiber?.fiber?.parent); } catch {}
+  try { push(fiber?.parent); } catch { /* intentionally ignored */ }
+  try { push(fiber?.fiber?.parent); } catch { /* intentionally ignored */ }
   while (queue.length) {
     const current = queue.shift();
     if (seen.has(current)) continue;
@@ -117,13 +113,13 @@ function outerPresetIds(fiber) {
         contextProperty(contextProperty(current, "config"), "id"),
         contextProperty(current, "id"),
       ];
-    } catch {}
+    } catch { /* intentionally ignored */ }
     const candidate = ids.find((id) => typeof id === "string" && id.length > 0);
     if (candidate && !found.includes(candidate)) found.push(candidate);
-    try { push(current.parent); } catch {}
-    try { push(current.fiber); } catch {}
-    try { push(current.parent?.fiber); } catch {}
-    try { push(current.fiber?.parent); } catch {}
+    try { push(current.parent); } catch { /* intentionally ignored */ }
+    try { push(current.fiber); } catch { /* intentionally ignored */ }
+    try { push(current.parent?.fiber); } catch { /* intentionally ignored */ }
+    try { push(current.fiber?.parent); } catch { /* intentionally ignored */ }
   }
   return found;
 }
@@ -242,7 +238,7 @@ export function installPresetGate(ctx, config = {}, { legacy = false, deferCommi
     gate.active = true;
     if (previous) {
       previous.active = false;
-      try { previous.disposeListener?.()?.catch?.(() => {}); } catch {}
+      try { previous.disposeListener?.()?.catch?.(() => { /* ignored */ }); } catch { /* intentionally ignored */ }
     }
   };
   if (deferCommit) return commit;

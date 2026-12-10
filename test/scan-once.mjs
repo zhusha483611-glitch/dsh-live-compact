@@ -61,11 +61,11 @@ test("finishTurn measures once when it does not cut", async () => {
   engine.pruneGuarded = true;
   engine.ctx = {
     tokenMeter: { measure() { measures += 1; return { totalTokens: 100, nodes: [] }; } },
-    logger: { info() {}, warn() {} },
+    logger: { info() { /* intentionally ignored */ }, warn() { /* intentionally ignored */ } },
     llm: { listProviders() { return []; } },
     get() { return undefined; },
   };
-  engine.ensurePruneGuard = () => {};
+  engine.ensurePruneGuard = () => { /* ignored */ };
   const agent = {
     session,
     runMaintenance(fn) { return fn(AbortSignal.abort()); },
